@@ -1,8 +1,8 @@
-# `rsflow.preprocess`
+# `eo_brew.preprocess`
 
 Multi-raster alignment, clipping, mosaicking, stacking, cloud-free compositing, cloud/shadow masking, reflectance scaling, topographic correction, safe AST band math, normalization, windowed PCA, radiometric matching, change detection (CVA & thematic), zonal statistics, and focal texture statistics.
 
-::: rsflow.preprocess
+::: eo_brew.preprocess
     options:
       members:
         - align_to_reference

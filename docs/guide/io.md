@@ -1,6 +1,6 @@
 # I/O, Cloud-Optimized GeoTIFF & Polygonization
 
-The `rsflow.io` module provides a lightweight GeoTIFF/COG I/O layer, categorical raster-to-vector polygonization (`polygonize_raster`), and an optional lazy bridge to `xarray`/`rioxarray`.
+The `eo_brew.io` module provides a lightweight GeoTIFF/COG I/O layer, categorical raster-to-vector polygonization (`polygonize_raster`), and an optional lazy bridge to `xarray`/`rioxarray`.
 
 ## Reading Rasters
 
@@ -8,17 +8,17 @@ The `rsflow.io` module provides a lightweight GeoTIFF/COG I/O layer, categorical
 
 ```python
 from rasterio.windows import Window
-import rsflow as rf
+import eo_brew as eb
 
 # Read all bands
-r = rf.io.read_raster("scene.tif")
+r = eb.io.read_raster("scene.tif")
 print(r.shape, r.res, r.bounds, r.descriptions)
 
 # Read selected 1-based bands as a MaskedArray
-nir_swir = rf.io.read_raster("scene.tif", bands=[2, 3], masked=True)
+nir_swir = eb.io.read_raster("scene.tif", bands=[2, 3], masked=True)
 
 # Read a spatial window (transform, height, and width update automatically)
-subset = rf.io.read_raster("scene.tif", window=Window(0, 0, 256, 256))
+subset = eb.io.read_raster("scene.tif", window=Window(0, 0, 256, 256))
 ```
 
 ## Writing GeoTIFFs & COGs
@@ -27,7 +27,7 @@ subset = rf.io.read_raster("scene.tif", window=Window(0, 0, 256, 256))
 
 ```python
 # Standard compressed GeoTIFF
-rf.io.write_raster(
+eb.io.write_raster(
     "outputs/result.tif",
     r.data,
     r.profile,
@@ -38,7 +38,7 @@ rf.io.write_raster(
 )
 
 # Cloud-Optimized GeoTIFF (COG) via write_cog or write_raster(..., cog=True)
-cog_path = rf.io.write_cog(
+cog_path = eb.io.write_cog(
     "outputs/result_cog.tif",
     r.data,
     r.profile,
@@ -47,7 +47,7 @@ cog_path = rf.io.write_cog(
     blocksize=512,
     overview_resampling="nearest",
 )
-assert rf.io.is_cog(cog_path) is True
+assert eb.io.is_cog(cog_path) is True
 ```
 
 !!! note "Memory-safe COG creation"
@@ -62,7 +62,7 @@ Convert integer categorical maps (such as cleaned land-cover classifications, un
 
 ```python
 # 1. Export a cleaned classification map to a GeoPackage layer
-lc_gdf = rf.io.polygonize_raster(
+lc_gdf = eb.io.polygonize_raster(
     "outputs/landcover_clean_cog.tif",
     class_names={1: "forest", 2: "shrub", 3: "open"},
     min_area_ha=0.5,
@@ -73,7 +73,7 @@ lc_gdf = rf.io.polygonize_raster(
 )
 
 # 2. Export only changed pixels (band 2 == 1) from thematic_change to GeoJSON
-change_gdf = rf.io.polygonize_raster(
+change_gdf = eb.io.polygonize_raster(
     "outputs/thematic_change_cog.tif",
     band=2,
     classes=[1],
@@ -84,11 +84,11 @@ change_gdf = rf.io.polygonize_raster(
 
 ## Optional `xarray` Interoperability
 
-When `rsflow[xarray]` is installed, convert seamlessly between `RasterData` and georeferenced `xarray.DataArray` objects with pixel-center `x`/`y` coordinates and `.rio` CRS/transform/NoData metadata:
+When `eo-brew[xarray]` is installed, convert seamlessly between `RasterData` and georeferenced `xarray.DataArray` objects with pixel-center `x`/`y` coordinates and `.rio` CRS/transform/NoData metadata:
 
 ```python
-da = rf.io.to_xarray(r)  # -> xarray.DataArray(band, y, x)
-r_back = rf.io.from_xarray(da)  # -> RasterData (accepts 2D or 3D DataArray)
+da = eb.io.to_xarray(r)  # -> xarray.DataArray(band, y, x)
+r_back = eb.io.from_xarray(da)  # -> RasterData (accepts 2D or 3D DataArray)
 ```
 
-If `xarray` or `rioxarray` is not installed, `import rsflow` still succeeds; calling `to_xarray` or `from_xarray` raises an informative `ImportError` instructing `pip install "rsflow[xarray]"`.
+If `xarray` or `rioxarray` is not installed, `import eo_brew` still succeeds; calling `to_xarray` or `from_xarray` raises an informative `ImportError` instructing `pip install "eo-brew[xarray]"`.

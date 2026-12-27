@@ -9,13 +9,13 @@ from typing import Any
 
 import numpy as np
 
-from rsflow._internal import (
+from eo_brew._internal import (
     RasterInput,
     check_overwrite,
     load_raster,
     save_raster_output,
 )
-from rsflow.io import RasterData
+from eo_brew.io import RasterData
 
 _SENSOR_PRESETS: dict[str, tuple[float, float]] = {
     "sentinel2": (1e-4, 0.0),
@@ -151,7 +151,7 @@ def apply_mask(
         If provided, writes the masked raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -260,7 +260,7 @@ def mask_sentinel2_scl(
         Optional output path forwarded to :func:`apply_mask`.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -349,7 +349,7 @@ def mask_landsat_qa(
         Optional output path forwarded to :func:`apply_mask`.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -447,7 +447,7 @@ def scale_reflectance(
         If provided, writes the scaled raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 

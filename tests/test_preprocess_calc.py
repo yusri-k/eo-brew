@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.calc (band_math and normalized_difference)."""
+"""Unit tests for eo_brew.preprocess.calc (band_math and normalized_difference)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import pytest
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, read_raster
-from rsflow.preprocess import band_math, normalized_difference
+import eo_brew as eb
+from eo_brew.io import RasterData, read_raster
+from eo_brew.preprocess import band_math, normalized_difference
 
 
 def _make_optical_raster() -> RasterData:
@@ -284,4 +284,4 @@ def test_band_math_validation_errors() -> None:
 
 
 def test_preprocess_calc_exports() -> None:
-    assert {"band_math", "normalized_difference"}.issubset(set(rf.preprocess.__all__))
+    assert {"band_math", "normalized_difference"}.issubset(set(eb.preprocess.__all__))

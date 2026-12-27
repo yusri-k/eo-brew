@@ -14,9 +14,9 @@ import rasterio.shutil
 from rasterio.windows import Window
 from sklearn.pipeline import Pipeline
 
-from rsflow.io import RasterData
-from rsflow.ml.extract import RasterInput
-from rsflow.ml.model import RasterModel
+from eo_brew.io import RasterData
+from eo_brew.ml.extract import RasterInput
+from eo_brew.ml.model import RasterModel
 
 
 def _resolve_regression_ensemble(estimator: Any) -> tuple[Any, Any | None]:
@@ -141,7 +141,7 @@ def predict_to_raster(
     Parameters
     ----------
     model : RasterModel
-        Fitted model returned by :func:`rsflow.ml.fit_from_vector`.
+        Fitted model returned by :func:`eo_brew.ml.fit_from_vector`.
     raster : str | Path | RasterData
         Input feature raster stack with ``count == model.n_features``.
     out_path : str | Path

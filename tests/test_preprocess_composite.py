@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.composite (stack_rasters, temporal_composite)."""
+"""Unit tests for eo_brew.preprocess.composite (stack_rasters, temporal_composite)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import pytest
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, is_cog, read_raster, write_raster
-from rsflow.preprocess import stack_rasters, temporal_composite
+import eo_brew as eb
+from eo_brew.io import RasterData, is_cog, read_raster, write_raster
+from eo_brew.preprocess import stack_rasters, temporal_composite
 
 
 def _make_raster(
@@ -253,4 +253,4 @@ def test_temporal_composite_align_and_validation_errors() -> None:
 
 
 def test_preprocess_composite_exports() -> None:
-    assert {"stack_rasters", "temporal_composite"}.issubset(set(rf.preprocess.__all__))
+    assert {"stack_rasters", "temporal_composite"}.issubset(set(eb.preprocess.__all__))

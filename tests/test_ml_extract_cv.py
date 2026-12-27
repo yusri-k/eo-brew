@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.ml.extract and rsflow.ml.cv."""
+"""Unit tests for eo_brew.ml.extract and eo_brew.ml.cv."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin, xy
 from shapely.geometry import Point, box
 
-import rsflow as rf
-from rsflow.io import RasterData
-from rsflow.ml import (
+import eo_brew as eb
+from eo_brew.io import RasterData
+from eo_brew.ml import (
     SampleData,
     compute_metrics,
     extract_samples,
@@ -225,6 +225,6 @@ def test_ml_top_level_exports() -> None:
         "fit_from_vector",
         "predict_to_raster",
     }
-    assert expected.issubset(set(rf.ml.__all__))
+    assert expected.issubset(set(eb.ml.__all__))
     # Also verify transform helper still works cleanly
     assert from_origin(0.0, 100.0, 10.0, 10.0) is not None

@@ -1,4 +1,4 @@
-"""End-to-end unit tests for rsflow.ml.model and rsflow.ml.predict."""
+"""End-to-end unit tests for eo_brew.ml.model and eo_brew.ml.predict."""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from rsflow.io import RasterData, is_cog, read_raster, write_raster
-from rsflow.ml import RasterModel, fit_from_vector, predict_to_raster
+from eo_brew.io import RasterData, is_cog, read_raster, write_raster
+from eo_brew.ml import RasterModel, fit_from_vector, predict_to_raster
 
 
 def _build_synthetic_scene_64x64() -> tuple[RasterData, np.ndarray, np.ndarray]:

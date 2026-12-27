@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.ml.cluster (unsupervised_cluster and ClusterResult)."""
+"""Unit tests for eo_brew.ml.cluster (unsupervised_cluster and ClusterResult)."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from rasterio.transform import from_origin
 from sklearn.cluster import KMeans
 from sklearn.metrics import adjusted_rand_score
 
-import rsflow as rf
-from rsflow.io import RasterData, is_cog, read_raster, write_raster
-from rsflow.ml import ClusterResult, unsupervised_cluster
+import eo_brew as eb
+from eo_brew.io import RasterData, is_cog, read_raster, write_raster
+from eo_brew.ml import ClusterResult, unsupervised_cluster
 
 
 def _make_3cluster_raster_64x64() -> tuple[RasterData, np.ndarray, np.ndarray]:
@@ -255,4 +255,4 @@ def test_unsupervised_cluster_custom_estimator_and_errors() -> None:
 
 
 def test_ml_cluster_exports() -> None:
-    assert {"ClusterResult", "unsupervised_cluster"}.issubset(set(rf.ml.__all__))
+    assert {"ClusterResult", "unsupervised_cluster"}.issubset(set(eb.ml.__all__))

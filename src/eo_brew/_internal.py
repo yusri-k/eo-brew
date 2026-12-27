@@ -1,4 +1,4 @@
-"""Private shared internal helpers for rsflow submodules.
+"""Private shared internal helpers for eo_brew submodules.
 
 Not part of the public API; do not import directly in user code.
 """
@@ -13,7 +13,7 @@ from typing import TypeAlias
 import numpy as np
 from rasterio.crs import CRS
 
-from rsflow.io.raster import RasterData, read_raster, write_cog, write_raster
+from eo_brew.io.raster import RasterData, read_raster, write_cog, write_raster
 
 RasterInput: TypeAlias = str | Path | RasterData
 

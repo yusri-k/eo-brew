@@ -1,4 +1,4 @@
-"""Unit tests verifying cog=True output parity across rsflow.preprocess functions."""
+"""Unit tests verifying cog=True output parity across eo_brew.preprocess functions."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import numpy as np
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-from rsflow.io import RasterData, is_cog
-from rsflow.preprocess import (
+from eo_brew.io import RasterData, is_cog
+from eo_brew.preprocess import (
     align_rasters,
     align_to_reference,
     apply_mask,

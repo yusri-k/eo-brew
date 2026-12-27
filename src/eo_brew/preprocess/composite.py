@@ -10,9 +10,9 @@ from typing import Any, Literal
 import numpy as np
 from rasterio.enums import Resampling
 
-from rsflow._internal import RasterInput, check_overwrite, save_raster_output
-from rsflow.io import RasterData, read_raster
-from rsflow.preprocess.align import align_rasters
+from eo_brew._internal import RasterInput, check_overwrite, save_raster_output
+from eo_brew.io import RasterData, read_raster
+from eo_brew.preprocess.align import align_rasters
 
 _COMPOSITE_METHODS = frozenset({"median", "mean", "min", "max", "std", "percentile"})
 
@@ -76,7 +76,7 @@ def _assert_same_grids(rasters: Sequence[RasterData], reference_index: int) -> N
                 f"Raster at index {idx} does not match the reference grid at "
                 f"index {reference_index} (crs, transform, height, and width must "
                 "be identical). Pass align=True or align inputs first with "
-                "rsflow.preprocess.align_rasters."
+                "eo_brew.preprocess.align_rasters."
             )
             raise ValueError(msg)
 
@@ -129,7 +129,7 @@ def stack_rasters(
         Input ``RasterData`` objects are never mutated.
     align : bool, optional
         If ``True``, aligns all inputs onto ``rasters[reference_index]`` using
-        :func:`rsflow.preprocess.align_rasters`. If ``False``, raises
+        :func:`eo_brew.preprocess.align_rasters`. If ``False``, raises
         ``ValueError`` when grids differ, by default ``False``.
     reference_index : int, optional
         0-based index of the reference raster whose grid and default NoData are
@@ -148,7 +148,7 @@ def stack_rasters(
         If provided, writes the stacked raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -294,7 +294,7 @@ def temporal_composite(
         by default ``50.0``.
     align : bool, optional
         If ``True``, aligns all dates onto ``rasters[reference_index]`` via
-        :func:`rsflow.preprocess.align_rasters`, by default ``False``.
+        :func:`eo_brew.preprocess.align_rasters`, by default ``False``.
     reference_index : int, optional
         0-based index of the reference date defining output grid, descriptions,
         and default NoData, by default ``0``.
@@ -308,7 +308,7 @@ def temporal_composite(
         If provided, writes the composite raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 

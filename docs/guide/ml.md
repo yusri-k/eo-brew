@@ -1,6 +1,6 @@
 # Spatial-Aware Machine Learning
 
-The `rsflow.ml` module connects raster stacks and vector ground-truth layers to `scikit-learn` workflows with spatial cross-validation, memory-safe windowed inference, independent map validation, windowed unsupervised clustering, and C-speed post-classification cleanup.
+The `eo_brew.ml` module connects raster stacks and vector ground-truth layers to `scikit-learn` workflows with spatial cross-validation, memory-safe windowed inference, independent map validation, windowed unsupervised clustering, and C-speed post-classification cleanup.
 
 ## 1. Extracting Training Samples
 
@@ -11,9 +11,9 @@ The `rsflow.ml` module connects raster stacks and vector ground-truth layers to 
 - Supports `max_samples_per_geometry` with deterministic `random_state` so large training polygons do not overwhelm smaller polygons.
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
-samples = rf.ml.extract_samples(
+samples = eb.ml.extract_samples(
     "s2_ready.tif",
     "carbon_plots.gpkg",
     target_col="agb_ton_ha",
@@ -57,7 +57,7 @@ pipe = Pipeline(
     ]
 )
 
-model = rf.ml.fit_from_vector(
+model = eb.ml.fit_from_vector(
     "s2_ready.tif",
     "carbon_plots.gpkg",
     target_col="agb_ton_ha",
@@ -88,7 +88,7 @@ When passed a raster file path, `predict_to_raster` streams the input window-by-
 - **`cog=True`**: converts all written outputs on disk to Cloud-Optimized GeoTIFFs via GDAL's `COG` driver.
 
 ```python
-rf.ml.predict_to_raster(
+eb.ml.predict_to_raster(
     model,
     "s2_ready.tif",
     "outputs/agb_cog.tif",
@@ -96,7 +96,7 @@ rf.ml.predict_to_raster(
     uncertainty_path="outputs/agb_uncertainty_cog.tif",
     cog=True,
 )
-assert rf.io.is_cog("outputs/agb_cog.tif")
+assert eb.io.is_cog("outputs/agb_cog.tif")
 ```
 
 ---
@@ -109,7 +109,7 @@ Validate any finished classification or continuous prediction raster against an 
 - **Regression maps:** Computes `r2`, `rmse`, `mae`, `bias` (mean error), and `rrmse` (relative RMSE %).
 
 ```python
-val = rf.ml.validate_map(
+val = eb.ml.validate_map(
     "outputs/landcover_cog.tif",
     "validation_plots.gpkg",
     target_col="land_cover",
@@ -125,7 +125,7 @@ print(val.summary())
 Cluster large multi-band rasters without labeled ground truth using `KMeans` or `MiniBatchKMeans`. A lightweight two-pass windowed sampling strategy draws up to `n_samples` spatially proportional valid pixels, optionally standardizes features (`standardize=True`), and predicts cluster IDs block-by-block—either in memory (`out_path=None`) or streamed directly to GeoTIFF / COG on disk.
 
 ```python
-clusters = rf.ml.unsupervised_cluster(
+clusters = eb.ml.unsupervised_cluster(
     "s2_ready.tif",
     n_clusters=6,
     algorithm="minibatch_kmeans",
@@ -142,21 +142,21 @@ print(clusters.cluster_counts, clusters.inertia)
 
 ## 7. Post-Classification Cleanup (`sieve_classes`, `majority_filter`)
 
-Classified land-cover maps often contain isolated single-pixel "salt-and-pepper" noise. `rsflow.ml` provides two C-speed vectorized categorical cleanup filters (requiring integer class maps):
+Classified land-cover maps often contain isolated single-pixel "salt-and-pepper" noise. `eo_brew.ml` provides two C-speed vectorized categorical cleanup filters (requiring integer class maps):
 
 - **`sieve_classes`**: Wraps GDAL's `rasterio.features.sieve` to remove connected patches smaller than `size` pixels (4- or 8-connectivity) while leaving NoData pixels untouched.
 - **`majority_filter`**: Applies a separable `size × size` modal filter via `scipy.ndimage.convolve1d` with deterministic tie-breaking that preserves the center pixel's original class on ties, plus optional NoData preservation (`preserve_nodata=True`) or gap-filling (`preserve_nodata=False`).
 
 ```python
 # 1. Remove isolated patches smaller than 10 pixels (8-way connectivity)
-lc_sieved = rf.ml.sieve_classes(
+lc_sieved = eb.ml.sieve_classes(
     "outputs/landcover_cog.tif",
     size=10,
     connectivity=8,
 )
 
 # 2. Apply a 3x3 majority filter and export directly as a COG
-lc_clean = rf.ml.majority_filter(
+lc_clean = eb.ml.majority_filter(
     lc_sieved,
     size=3,
     preserve_nodata=True,
@@ -166,5 +166,5 @@ lc_clean = rf.ml.majority_filter(
 ```
 
 !!! tip "Export cleaned maps as vector polygons"
-    Once cleaned with `sieve_classes` / `majority_filter`, convert the integer map directly into a dissolved GeoPackage or GeoJSON layer using `rf.io.polygonize_raster(lc_clean, class_names=..., dissolve=True, out_path="outputs/landcover.gpkg")`.
+    Once cleaned with `sieve_classes` / `majority_filter`, convert the integer map directly into a dissolved GeoPackage or GeoJSON layer using `eb.io.polygonize_raster(lc_clean, class_names=..., dissolve=True, out_path="outputs/landcover.gpkg")`.
 

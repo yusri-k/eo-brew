@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.ml.validate (validate_map and ValidationResult)."""
+"""Unit tests for eo_brew.ml.validate (validate_map and ValidationResult)."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin, xy
 from shapely.geometry import Point, box
 
-import rsflow as rf
-from rsflow.io import RasterData, write_raster
-from rsflow.ml import ValidationResult, validate_map
+import eo_brew as eb
+from eo_brew.io import RasterData, write_raster
+from eo_brew.ml import ValidationResult, validate_map
 
 
 def _make_map_raster(
@@ -182,4 +182,4 @@ def test_validate_map_errors() -> None:
 
 
 def test_ml_validate_exports() -> None:
-    assert {"ValidationResult", "validate_map"}.issubset(set(rf.ml.__all__))
+    assert {"ValidationResult", "validate_map"}.issubset(set(eb.ml.__all__))

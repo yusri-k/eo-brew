@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 from rasterio import Affine
 
-from rsflow.io.raster import RasterData
+from eo_brew.io.raster import RasterData
 
 
 def _require_xarray() -> tuple[Any, Any]:
@@ -20,7 +20,7 @@ def _require_xarray() -> tuple[Any, Any]:
     except ImportError as exc:
         msg = (
             "Optional dependencies 'xarray' and 'rioxarray' are required for "
-            'xarray interoperability. Install them with: pip install "rsflow[xarray]"'
+            'xarray interoperability. Install them with: pip install "eo-brew[xarray]"'
         )
         raise ImportError(msg) from exc
     return xr, rioxarray

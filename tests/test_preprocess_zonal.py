@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.zonal (zonal_stats)."""
+"""Unit tests for eo_brew.preprocess.zonal (zonal_stats)."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
-import rsflow as rf
-from rsflow.io import RasterData, write_raster
-from rsflow.preprocess import zonal_stats
+import eo_brew as eb
+from eo_brew.io import RasterData, write_raster
+from eo_brew.preprocess import zonal_stats
 
 
 def _make_raster(
@@ -252,4 +252,4 @@ def test_zonal_stats_multiband_empty_zones_and_errors() -> None:
 
 
 def test_preprocess_zonal_export() -> None:
-    assert "zonal_stats" in rf.preprocess.__all__
+    assert "zonal_stats" in eb.preprocess.__all__

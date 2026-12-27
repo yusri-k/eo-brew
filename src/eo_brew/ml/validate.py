@@ -10,9 +10,9 @@ from typing import Any, Literal
 import numpy as np
 from sklearn.metrics import confusion_matrix as sklearn_confusion_matrix
 
-from rsflow.io import RasterData, read_raster
-from rsflow.ml.cv import TaskType, compute_metrics
-from rsflow.ml.extract import RasterInput, VectorInput, extract_samples
+from eo_brew.io import RasterData, read_raster
+from eo_brew.ml.cv import TaskType, compute_metrics
+from eo_brew.ml.extract import RasterInput, VectorInput, extract_samples
 
 
 @dataclass
@@ -163,7 +163,7 @@ def validate_map(
     labels : Sequence[Any] | None, optional
         Optional ordered sequence of class labels for the confusion matrix.
     all_touched : bool, optional
-        Passed to :func:`rsflow.ml.extract_samples`, by default ``False``.
+        Passed to :func:`eo_brew.ml.extract_samples`, by default ``False``.
     max_samples_per_geometry : int | None, optional
         Optional cap on samples extracted per reference geometry.
     random_state : int | None, optional

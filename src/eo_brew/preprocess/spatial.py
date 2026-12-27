@@ -18,15 +18,15 @@ from rasterio.warp import calculate_default_transform, reproject
 from rasterio.windows import Window, from_bounds
 from shapely.geometry.base import BaseGeometry
 
-from rsflow._internal import (
+from eo_brew._internal import (
     RasterInput,
     check_overwrite,
     load_raster,
     save_raster_output,
 )
-from rsflow.io import RasterData
-from rsflow.preprocess.align import _resolve_resampling
-from rsflow.preprocess.change import hist_match
+from eo_brew.io import RasterData
+from eo_brew.preprocess.align import _resolve_resampling
+from eo_brew.preprocess.change import hist_match
 
 GeometryInput: TypeAlias = (
     str | Path | gpd.GeoDataFrame | BaseGeometry | Sequence[BaseGeometry]
@@ -229,7 +229,7 @@ def clip_raster(
         If provided, writes the clipped raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -445,7 +445,7 @@ def mosaic_rasters(
         mosaic grid, by default ``"bilinear"``.
     match_hist : bool, optional
         If ``True``, harmonizes all non-reference tiles to
-        ``rasters[reference_index]`` via :func:`rsflow.preprocess.hist_match`
+        ``rasters[reference_index]`` via :func:`eo_brew.preprocess.hist_match`
         prior to mosaicking, by default ``False``.
     reference_index : int, optional
         0-based index of the reference tile defining default CRS, resolution,
@@ -464,7 +464,7 @@ def mosaic_rasters(
         If provided, writes the mosaic raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 

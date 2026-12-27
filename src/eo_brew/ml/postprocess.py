@@ -10,8 +10,8 @@ import numpy as np
 from rasterio.features import sieve as rasterio_sieve
 from scipy.ndimage import convolve1d
 
-from rsflow._internal import RasterInput, check_overwrite, save_raster_output
-from rsflow.io import RasterData, read_raster
+from eo_brew._internal import RasterInput, check_overwrite, save_raster_output
+from eo_brew.io import RasterData, read_raster
 
 _SIEVE_SUPPORTED_DTYPES = (np.uint8, np.int16, np.uint16, np.int32)
 
@@ -180,7 +180,7 @@ def sieve_classes(
         If provided, saves the cleaned raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -294,7 +294,7 @@ def majority_filter(
         If provided, saves the filtered raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 

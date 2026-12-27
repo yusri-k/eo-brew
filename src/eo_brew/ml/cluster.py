@@ -18,8 +18,8 @@ from sklearn.cluster import KMeans, MiniBatchKMeans
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from rsflow.io import RasterData
-from rsflow.ml.extract import RasterInput
+from eo_brew.io import RasterData
+from eo_brew.ml.extract import RasterInput
 
 ClusterAlgorithm = Literal["kmeans", "minibatch_kmeans"]
 

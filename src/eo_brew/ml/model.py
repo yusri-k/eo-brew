@@ -10,8 +10,8 @@ from sklearn.base import clone, is_classifier, is_regressor
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.model_selection import KFold, StratifiedKFold
 
-from rsflow.ml.cv import TaskType, auto_block_size, compute_metrics, spatial_block_cv
-from rsflow.ml.extract import RasterInput, VectorInput, extract_samples
+from eo_brew.ml.cv import TaskType, auto_block_size, compute_metrics, spatial_block_cv
+from eo_brew.ml.extract import RasterInput, VectorInput, extract_samples
 
 CVStrategy = Literal["spatial_block", "kfold"]
 
@@ -200,7 +200,7 @@ def fit_from_vector(
         Spatial block side length in CRS units when ``cv="spatial_block"``.
         Automatically inferred from sample extent if ``None``.
     all_touched : bool, optional
-        Passed to :func:`rsflow.ml.extract_samples`, by default ``False``.
+        Passed to :func:`eo_brew.ml.extract_samples`, by default ``False``.
     max_samples_per_geometry : int | None, optional
         Optional cap on extracted pixels per vector geometry, by default ``None``.
     random_state : int | None, optional

@@ -14,8 +14,8 @@ from rasterio.crs import CRS
 from rasterio.features import shapes as rasterio_shapes
 from shapely.geometry import shape as shapely_shape
 
-from rsflow._internal import RasterInput, check_overwrite, get_pixel_area_ha
-from rsflow.io.raster import RasterData, read_raster
+from eo_brew._internal import RasterInput, check_overwrite, get_pixel_area_ha
+from eo_brew.io.raster import RasterData, read_raster
 
 _SHAPES_SUPPORTED_DTYPES = (np.uint8, np.int16, np.uint16, np.int32)
 

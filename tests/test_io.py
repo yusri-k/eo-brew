@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.io.raster (GeoTIFF and COG I/O)."""
+"""Unit tests for eo_brew.io.raster (GeoTIFF and COG I/O)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from rasterio.errors import RasterioIOError
 from rasterio.transform import array_bounds
 from rasterio.windows import Window
 
-import rsflow as rf
-from rsflow.io import RasterData, is_cog, read_raster, write_cog, write_raster
+import eo_brew as eb
+from eo_brew.io import RasterData, is_cog, read_raster, write_cog, write_raster
 
 
 def test_read_raster_all_bands_and_properties(
@@ -320,4 +320,4 @@ def test_top_level_io_exports() -> None:
         "to_xarray",
         "from_xarray",
     }
-    assert expected.issubset(set(rf.io.__all__))
+    assert expected.issubset(set(eb.io.__all__))

@@ -1,4 +1,4 @@
-"""Unit tests for the optional xarray/rioxarray bridge in rsflow.io."""
+"""Unit tests for the optional xarray/rioxarray bridge in eo_brew.io."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from rasterio import Affine
 
-from rsflow.io import RasterData, from_xarray, to_xarray
+from eo_brew.io import RasterData, from_xarray, to_xarray
 
 
 def test_to_xarray_raises_helpful_error_when_xarray_missing(
@@ -16,7 +16,7 @@ def test_to_xarray_raises_helpful_error_when_xarray_missing(
     synthetic_raster_data: RasterData,
 ) -> None:
     monkeypatch.setitem(sys.modules, "xarray", None)
-    with pytest.raises(ImportError, match=r"rsflow\[xarray\]"):
+    with pytest.raises(ImportError, match=r"eo-brew\[xarray\]"):
         to_xarray(synthetic_raster_data)
 
 
@@ -24,7 +24,7 @@ def test_from_xarray_raises_helpful_error_when_rioxarray_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setitem(sys.modules, "rioxarray", None)
-    with pytest.raises(ImportError, match=r"rsflow\[xarray\]"):
+    with pytest.raises(ImportError, match=r"eo-brew\[xarray\]"):
         from_xarray(object())
 
 
