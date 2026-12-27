@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.ml.postprocess (sieve_classes and majority_filter)."""
+"""Unit tests for eo_brew.ml.postprocess (sieve_classes and majority_filter)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import pytest
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, is_cog, read_raster, write_raster
-from rsflow.ml import majority_filter, sieve_classes
+import eo_brew as eb
+from eo_brew.io import RasterData, is_cog, read_raster, write_raster
+from eo_brew.ml import majority_filter, sieve_classes
 
 
 def _make_class_raster(
@@ -210,4 +210,4 @@ def test_postprocess_validation_errors(tmp_path: Path) -> None:
 
 
 def test_ml_postprocess_exports() -> None:
-    assert {"sieve_classes", "majority_filter"}.issubset(set(rf.ml.__all__))
+    assert {"sieve_classes", "majority_filter"}.issubset(set(eb.ml.__all__))

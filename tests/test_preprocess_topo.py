@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.topo (slope, aspect, illumination, topo_correct)."""
+"""Unit tests for eo_brew.preprocess.topo (slope, aspect, illumination, correction)."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from rasterio import Affine
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, read_raster, write_raster
-from rsflow.preprocess import (
+import eo_brew as eb
+from eo_brew.io import RasterData, read_raster, write_raster
+from eo_brew.preprocess import (
     compute_illumination,
     compute_slope_aspect,
     topo_correct,
@@ -421,4 +421,4 @@ def test_preprocess_topo_exports() -> None:
         "compute_illumination",
         "topo_correct",
     }
-    assert expected.issubset(set(rf.preprocess.__all__))
+    assert expected.issubset(set(eb.preprocess.__all__))

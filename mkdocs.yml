@@ -1,8 +1,8 @@
-site_name: rsflow
+site_name: eo-brew
 site_description: Lightweight, cloud-native Python toolkit for remote sensing preprocessing and spatial-aware machine learning.
-site_url: https://yusri-k.github.io/rsflow/
-repo_url: https://github.com/yusri-k/rsflow
-repo_name: yusri-k/rsflow
+site_url: https://yusri-k.github.io/eo-brew/
+repo_url: https://github.com/yusri-k/eo-brew
+repo_name: yusri-k/eo-brew
 
 theme:
   name: material
@@ -59,6 +59,6 @@ nav:
       - Preprocessing & Analysis: guide/preprocess.md
       - Spatial-Aware Machine Learning: guide/ml.md
   - API Reference:
-      - rsflow.io: api/io.md
-      - rsflow.preprocess: api/preprocess.md
-      - rsflow.ml: api/ml.md
+      - eo_brew.io: api/io.md
+      - eo_brew.preprocess: api/preprocess.md
+      - eo_brew.ml: api/ml.md

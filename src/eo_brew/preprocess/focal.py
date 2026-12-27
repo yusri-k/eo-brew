@@ -10,7 +10,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 from scipy.ndimage import convolve, maximum_filter, minimum_filter
 
-from rsflow._internal import (
+from eo_brew._internal import (
     RasterInput,
     check_overwrite,
     extract_band_valid_mask,
@@ -18,7 +18,7 @@ from rsflow._internal import (
     resolve_band_indices,
     save_raster_output,
 )
-from rsflow.io import RasterData
+from eo_brew.io import RasterData
 
 _FOCAL_STATS = frozenset({"mean", "std", "var", "min", "max", "range", "sum", "median"})
 _MEDIAN_ROW_CHUNK = 256
@@ -137,7 +137,7 @@ def focal_stats(
     Parameters
     ----------
     raster : str | Path | RasterData
-        Input raster path or :class:`rsflow.io.RasterData`. Never mutated.
+        Input raster path or :class:`eo_brew.io.RasterData`. Never mutated.
     stats : str | Sequence[str], optional
         One or more statistic names (case-insensitive; duplicates are
         deduplicated while preserving order). Supported values: ``"mean"``,
@@ -169,7 +169,7 @@ def focal_stats(
         If provided, writes the output raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 

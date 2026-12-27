@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from rsflow._internal import (
+from eo_brew._internal import (
     RasterInput,
     check_overwrite,
     extract_band_valid_mask,
@@ -19,8 +19,8 @@ from rsflow._internal import (
     resolve_band_indices,
     save_raster_output,
 )
-from rsflow.io import RasterData
-from rsflow.preprocess.align import align_to_reference
+from eo_brew.io import RasterData
+from eo_brew.preprocess.align import align_to_reference
 
 
 def hist_match(
@@ -56,7 +56,7 @@ def hist_match(
         If provided, writes the matched raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -198,7 +198,7 @@ def change_vector_analysis(
         ``"change_mask"`` band (``1.0`` changed, ``0.0`` stable).
     auto_align : bool, optional
         If ``True`` and grids differ, aligns ``t2`` onto ``t1`` using
-        :func:`rsflow.preprocess.align_to_reference`, by default ``False``.
+        :func:`eo_brew.preprocess.align_to_reference`, by default ``False``.
     resampling : str, optional
         Resampling kernel forwarded to ``align_to_reference`` when
         ``auto_align=True``, by default ``"bilinear"``.
@@ -209,7 +209,7 @@ def change_vector_analysis(
         If provided, writes the CVA raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -241,7 +241,7 @@ def change_vector_analysis(
             msg = (
                 "t1 and t2 grids do not match (crs, transform, height, and width "
                 "must be identical). Pass auto_align=True or align them first "
-                "using rsflow.preprocess.align_to_reference."
+                "using eo_brew.preprocess.align_to_reference."
             )
             raise ValueError(msg)
 
@@ -529,7 +529,7 @@ def thematic_change(
         default to ``str(code)``.
     auto_align : bool, optional
         If ``True`` and grids differ, aligns ``t2`` onto ``t1`` using
-        :func:`rsflow.preprocess.align_to_reference` with ``resampling="nearest"``,
+        :func:`eo_brew.preprocess.align_to_reference` with ``resampling="nearest"``,
         by default ``False``.
     nodata : int, optional
         Integer NoData value for the output ``int32`` raster, by default ``-9999``.
@@ -537,7 +537,7 @@ def thematic_change(
         If provided, writes the 2-band ``int32`` change raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -589,8 +589,8 @@ def thematic_change(
         else:
             msg = (
                 "t1 and t2 grids do not match (crs, transform, height, and width "
-                "must be identical). Pass auto_align=True or align them first "
-                "using rsflow.preprocess.align_to_reference(..., resampling='nearest')."
+                "must be identical). Pass auto_align=True or align them first using "
+                "eo_brew.preprocess.align_to_reference(..., resampling='nearest')."
             )
             raise ValueError(msg)
 

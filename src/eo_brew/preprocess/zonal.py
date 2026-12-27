@@ -18,8 +18,8 @@ from rasterio.transform import Affine, array_bounds
 from rasterio.windows import Window, from_bounds
 from rasterio.windows import transform as window_transform
 
-from rsflow._internal import RasterInput, check_overwrite, get_pixel_area_ha
-from rsflow.io import RasterData
+from eo_brew._internal import RasterInput, check_overwrite, get_pixel_area_ha
+from eo_brew.io import RasterData
 
 VectorInput: TypeAlias = str | Path | gpd.GeoDataFrame
 
@@ -235,7 +235,7 @@ def zonal_stats(
     Parameters
     ----------
     raster : str | Path | RasterData
-        Input raster path or in-memory :class:`rsflow.io.RasterData`.
+        Input raster path or in-memory :class:`eo_brew.io.RasterData`.
         Never mutated.
     zones : str | Path | geopandas.GeoDataFrame
         Polygon vector file path or ``GeoDataFrame``. Never mutated; the

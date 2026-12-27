@@ -34,22 +34,22 @@ jobs:
           import tomllib
           from pathlib import Path
 
-          import rsflow
+          import eo_brew
 
           tag_version = sys.argv[1]
           pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
           toml_version = pyproject["project"]["version"]
-          pkg_version = rsflow.__version__
+          pkg_version = eo_brew.__version__
 
           print(f"Tag version:     {tag_version}")
           print(f"pyproject.toml:  {toml_version}")
-          print(f"rsflow.__version__: {pkg_version}")
+          print(f"eo_brew.__version__: {pkg_version}")
 
           if not (tag_version == toml_version == pkg_version):
               raise SystemExit(
                   f"Version mismatch: tag={tag_version!r}, "
                   f"pyproject.toml={toml_version!r}, "
-                  f"rsflow.__version__={pkg_version!r}"
+                  f"eo_brew.__version__={pkg_version!r}"
               )
           PY
 
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/rsflow
+      url: https://pypi.org/p/eo-brew
     permissions:
       id-token: write
     steps:

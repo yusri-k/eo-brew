@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "rsflow"
+name = "eo-brew"
 version = "0.1.0"
 description = "Lightweight, cloud-native Python toolkit for remote sensing preprocessing and spatial-aware machine learning."
 readme = "README.md"
@@ -61,14 +61,14 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yusri-k/rsflow"
-Documentation = "https://yusri-k.github.io/rsflow/"
-Repository = "https://github.com/yusri-k/rsflow"
-Issues = "https://github.com/yusri-k/rsflow/issues"
-Changelog = "https://github.com/yusri-k/rsflow/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/yusri-k/eo-brew"
+Documentation = "https://yusri-k.github.io/eo-brew/"
+Repository = "https://github.com/yusri-k/eo-brew"
+Issues = "https://github.com/yusri-k/eo-brew/issues"
+Changelog = "https://github.com/yusri-k/eo-brew/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rsflow"]
+packages = ["src/eo_brew"]
 
 [tool.ruff]
 line-length = 88

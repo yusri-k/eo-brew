@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.change (hist_match and change_vector_analysis)."""
+"""Unit tests for eo_brew.preprocess.change (hist_match and change_vector_analysis)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin
 from scipy.stats import spearmanr
 
-import rsflow as rf
-from rsflow.io import RasterData, is_cog, read_raster
-from rsflow.preprocess import (
+import eo_brew as eb
+from eo_brew.io import RasterData, is_cog, read_raster
+from eo_brew.preprocess import (
     ThematicChangeResult,
     change_vector_analysis,
     hist_match,
@@ -421,4 +421,4 @@ def test_preprocess_change_exports() -> None:
         "change_vector_analysis",
         "ThematicChangeResult",
         "thematic_change",
-    }.issubset(set(rf.preprocess.__all__))
+    }.issubset(set(eb.preprocess.__all__))

@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.align."""
+"""Unit tests for eo_brew.preprocess.align."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from rasterio.enums import Resampling
 from rasterio.transform import from_bounds, from_origin
 from rasterio.warp import transform_bounds
 
-import rsflow as rf
-from rsflow.io import RasterData, read_raster, write_raster
-from rsflow.preprocess import align_rasters, align_to_reference
+import eo_brew as eb
+from eo_brew.io import RasterData, read_raster, write_raster
+from eo_brew.preprocess import align_rasters, align_to_reference
 
 
 def _make_raster(
@@ -296,4 +296,4 @@ def test_align_error_cases(synthetic_raster_data: RasterData) -> None:
 
 
 def test_preprocess_exports() -> None:
-    assert {"align_to_reference", "align_rasters"}.issubset(set(rf.preprocess.__all__))
+    assert {"align_to_reference", "align_rasters"}.issubset(set(eb.preprocess.__all__))

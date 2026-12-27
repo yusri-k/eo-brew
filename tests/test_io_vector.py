@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.io.vector (polygonize_raster)."""
+"""Unit tests for eo_brew.io.vector (polygonize_raster)."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import pytest
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, polygonize_raster, write_raster
+import eo_brew as eb
+from eo_brew.io import RasterData, polygonize_raster, write_raster
 
 
 def _make_class_raster(
@@ -282,4 +282,4 @@ def test_polygonize_validation_errors(tmp_path: Path) -> None:
 
 
 def test_io_vector_export() -> None:
-    assert "polygonize_raster" in rf.io.__all__
+    assert "polygonize_raster" in eb.io.__all__

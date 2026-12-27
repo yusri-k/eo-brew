@@ -24,7 +24,7 @@ jobs:
       - name: Run ruff format check
         run: ruff format --check .
       - name: Run mypy
-        run: mypy src/rsflow
+        run: mypy src/eo_brew
 
   test:
     runs-on: ubuntu-latest

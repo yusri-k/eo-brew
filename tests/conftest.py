@@ -1,4 +1,4 @@
-"""Shared pytest fixtures with small synthetic rasters for rsflow tests."""
+"""Shared pytest fixtures with small synthetic rasters for eo_brew tests."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import rasterio
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-from rsflow.io import RasterData
+from eo_brew.io import RasterData
 
 
 @pytest.fixture()

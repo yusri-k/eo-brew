@@ -13,7 +13,7 @@ import rasterio.features
 import rasterio.transform
 from rasterio.crs import CRS
 
-from rsflow.io import RasterData, read_raster
+from eo_brew.io import RasterData, read_raster
 
 RasterInput: TypeAlias = str | Path | RasterData
 VectorInput: TypeAlias = str | Path | gpd.GeoDataFrame

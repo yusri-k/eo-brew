@@ -8,13 +8,13 @@ from typing import Any
 
 import numpy as np
 
-from rsflow._internal import (
+from eo_brew._internal import (
     RasterInput,
     check_overwrite,
     load_raster,
     save_raster_output,
 )
-from rsflow.io import RasterData
+from eo_brew.io import RasterData
 
 _VALID_METHODS = frozenset({"cosine", "c", "minnaert", "scs+c"})
 _EPS = 1e-10
@@ -51,7 +51,7 @@ def _validate_dem(dem: RasterData, z_factor: float) -> None:
         msg = (
             "DEM must use a projected CRS with linear horizontal units (e.g., meters), "
             f"not geographic CRS {dem.crs.to_string()!r}. "
-            "Reproject the DEM first using rsflow.preprocess.align_to_reference."
+            "Reproject the DEM first using eo_brew.preprocess.align_to_reference."
         )
         raise ValueError(msg)
     if dem.height < 2 or dem.width < 2:
@@ -249,7 +249,7 @@ def topo_correct(
         If provided, writes the corrected raster to disk.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -283,7 +283,7 @@ def topo_correct(
         msg = (
             "raster and dem grids do not match (height, width, crs, and transform "
             "must be identical). Align them first using "
-            "rsflow.preprocess.align_to_reference."
+            "eo_brew.preprocess.align_to_reference."
         )
         raise ValueError(msg)
 

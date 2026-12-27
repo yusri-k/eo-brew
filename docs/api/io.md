@@ -1,8 +1,8 @@
-# `rsflow.io`
+# `eo_brew.io`
 
 GeoTIFF and Cloud-Optimized GeoTIFF (COG) I/O utilities, categorical raster polygonization, and the optional lazy `xarray`/`rioxarray` bridge.
 
-::: rsflow.io
+::: eo_brew.io
     options:
       members:
         - RasterData

@@ -11,13 +11,13 @@ import numpy as np
 from rasterio.enums import Resampling
 from rasterio.warp import reproject
 
-from rsflow._internal import (
+from eo_brew._internal import (
     RasterInput,
     check_overwrite,
     load_raster,
     save_raster_output,
 )
-from rsflow.io import RasterData
+from eo_brew.io import RasterData
 
 
 def _resolve_resampling(resampling: str | Resampling) -> Resampling:
@@ -135,7 +135,7 @@ def align_to_reference(
         If provided, writes the aligned raster to this path.
     cog : bool, optional
         If ``True`` and ``out_path`` is provided, writes a Cloud-Optimized
-        GeoTIFF via :func:`rsflow.io.write_cog`, by default ``False``.
+        GeoTIFF via :func:`eo_brew.io.write_cog`, by default ``False``.
     overwrite : bool, optional
         Whether to overwrite an existing file at ``out_path``, by default ``True``.
 
@@ -268,7 +268,7 @@ def align_rasters(
         this directory.
     cog : bool, optional
         If ``True`` and ``out_dir`` is provided, writes each aligned raster as
-        a Cloud-Optimized GeoTIFF via :func:`rsflow.io.write_cog`, by default
+        a Cloud-Optimized GeoTIFF via :func:`eo_brew.io.write_cog`, by default
         ``False``.
     overwrite : bool, optional
         Whether to overwrite existing files in ``out_dir``, by default ``True``.

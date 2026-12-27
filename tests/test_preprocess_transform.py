@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.transform (normalize_raster and raster_pca)."""
+"""Unit tests for eo_brew.preprocess.transform (normalize_raster and raster_pca)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import pytest
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, is_cog, read_raster, write_raster
-from rsflow.preprocess import PCAResult, normalize_raster, raster_pca
+import eo_brew as eb
+from eo_brew.io import RasterData, is_cog, read_raster, write_raster
+from eo_brew.preprocess import PCAResult, normalize_raster, raster_pca
 
 
 def _make_correlated_4band_64x64() -> tuple[RasterData, np.ndarray]:
@@ -342,5 +342,5 @@ def test_raster_pca_validation_errors() -> None:
 
 def test_preprocess_transform_exports() -> None:
     assert {"normalize_raster", "PCAResult", "raster_pca"}.issubset(
-        set(rf.preprocess.__all__)
+        set(eb.preprocess.__all__)
     )

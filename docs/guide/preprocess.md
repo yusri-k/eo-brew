@@ -1,15 +1,15 @@
 # Preprocessing & Analysis
 
-The `rsflow.preprocess` module provides a complete, vectorized preprocessing and spatial analysis toolkit: multi-sensor alignment, cloud/shadow masking, reflectance scaling, topographic correction, safe AST band math, normalization and windowed PCA, radiometric histogram matching, Change Vector Analysis and thematic change matrices, ROI clipping and mosaicking, layer stacking, cloud-free temporal compositing, zonal statistics, and focal texture statistics—all with consistent `cog=True` export support.
+The `eo_brew.preprocess` module provides a complete, vectorized preprocessing and spatial analysis toolkit: multi-sensor alignment, cloud/shadow masking, reflectance scaling, topographic correction, safe AST band math, normalization and windowed PCA, radiometric histogram matching, Change Vector Analysis and thematic change matrices, ROI clipping and mosaicking, layer stacking, cloud-free temporal compositing, zonal statistics, and focal texture statistics—all with consistent `cog=True` export support.
 
 ## Multi-Raster Alignment
 
-Use `align_to_reference` for a single raster or `align_rasters` for a batch. When a source already shares the exact `crs`, `transform`, `height`, `width`, and `nodata` of the reference, `rsflow` copies the data directly without unnecessary re-interpolation.
+Use `align_to_reference` for a single raster or `align_rasters` for a batch. When a source already shares the exact `crs`, `transform`, `height`, `width`, and `nodata` of the reference, `eo-brew` copies the data directly without unnecessary re-interpolation.
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
-s2, scl, dem = rf.preprocess.align_rasters(
+s2, scl, dem = eb.preprocess.align_rasters(
     ["s2_10m.tif", "scl_20m.tif", "dem_30m.tif"],
     reference="s2_10m.tif",
     resampling=["bilinear", "nearest", "bilinear"],
@@ -31,7 +31,7 @@ s2, scl, dem = rf.preprocess.align_rasters(
 
 ```python
 # Sentinel-2 L2A SCL masking
-s2_clean = rf.preprocess.mask_sentinel2_scl(
+s2_clean = eb.preprocess.mask_sentinel2_scl(
     s2,
     scl,
     mask_snow=False,
@@ -40,7 +40,7 @@ s2_clean = rf.preprocess.mask_sentinel2_scl(
 )
 
 # Landsat Collection 2 QA_PIXEL bitmasking
-l8_clean = rf.preprocess.mask_landsat_qa(
+l8_clean = eb.preprocess.mask_landsat_qa(
     "l8_sr.tif",
     "l8_qa_pixel.tif",
     mask_snow=True,
@@ -61,7 +61,7 @@ l8_clean = rf.preprocess.mask_landsat_qa(
 | `"landsat_c2"` / `"landsat_c2_sr"` | `2.75e-5` | `-0.2` | Landsat Collection 2 Level-2 Surface Reflectance |
 
 ```python
-s2_sr = rf.preprocess.scale_reflectance(
+s2_sr = eb.preprocess.scale_reflectance(
     s2_clean,
     sensor="sentinel2_pb04",
     clip=(0.0, 1.0),
@@ -69,7 +69,7 @@ s2_sr = rf.preprocess.scale_reflectance(
 )
 
 # Or supply custom parameters without a preset
-custom_sr = rf.preprocess.scale_reflectance(
+custom_sr = eb.preprocess.scale_reflectance(
     "custom_dn.tif",
     scale=0.001,
     offset=0.0,
@@ -81,7 +81,7 @@ custom_sr = rf.preprocess.scale_reflectance(
 
 ## Topographic Correction
 
-Terrain slopes alter observed reflectance depending on local solar incidence angle. `rsflow.preprocess` computes terrain derivatives (`compute_slope_aspect`), local illumination (`compute_illumination`), and applies vectorized per-band terrain correction (`topo_correct`).
+Terrain slopes alter observed reflectance depending on local solar incidence angle. `eo_brew.preprocess` computes terrain derivatives (`compute_slope_aspect`), local illumination (`compute_illumination`), and applies vectorized per-band terrain correction (`topo_correct`).
 
 !!! warning "Projected DEM required"
     The DEM must be single-band, use a projected CRS with linear units (e.g., UTM meters), and match the input raster's exact grid (`crs`, `transform`, `height`, `width`). Use `align_to_reference` first if needed.
@@ -98,7 +98,7 @@ Terrain slopes alter observed reflectance depending on local solar incidence ang
 Valid pixels in deep shadow (`cos_i < min_cos_i`) retain their original reflectance to avoid division-by-zero blowups. You can also pass an optional 2D boolean `mask` to restrict empirical regression fitting (`c` or `k`) to a specific land-cover stratum (such as dense forest).
 
 ```python
-s2_topo = rf.preprocess.topo_correct(
+s2_topo = eb.preprocess.topo_correct(
     s2_sr,
     dem,
     sun_zenith=38.0,
@@ -113,17 +113,17 @@ s2_topo = rf.preprocess.topo_correct(
 
 ## Flexible Band Math
 
-Rather than locking users into a rigid list of hard-coded spectral indices, `rsflow.preprocess` provides universal vectorized band algebra via `band_math` and `normalized_difference`.
+Rather than locking users into a rigid list of hard-coded spectral indices, `eo_brew.preprocess` provides universal vectorized band algebra via `band_math` and `normalized_difference`.
 
 - **Safe AST evaluation (no `eval()`):** String expressions are parsed with `ast.parse(..., mode="eval")` and evaluated against a strict whitelist of numeric operators, comparisons, and NumPy math functions (`abs`, `sqrt`, `log`, `log10`, `log1p`, `exp`, `power`, `clip`, `minimum`, `maximum`, `where`, trigonometric functions, `floor`, `ceil`, `round`).
 - **Automatic band namespace:** Bands are accessible by positional aliases (`b1`, `b2`, ...), valid identifier `raster.descriptions` (e.g., `B4`, `B8`, `HH`, `HV`), or custom `bands={alias: index_or_name}` mappings.
 - **NoData & zero-division safety:** Division by zero, negative logarithms/roots, and NoData pixels inside `where(...)` cleanly propagate to `nodata` without spurious warnings.
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # 1. Optical feature engineering with expression chaining + append=True
-s2_features = rf.preprocess.band_math(
+s2_features = eb.preprocess.band_math(
     s2_topo,
     {
         "ndvi": "(B8 - B4) / (B8 + B4)",
@@ -135,7 +135,7 @@ s2_features = rf.preprocess.band_math(
 )
 
 # 2. Works seamlessly for SAR dual-pol rasters (HH, HV)
-sar_features = rf.preprocess.band_math(
+sar_features = eb.preprocess.band_math(
     "alos_palsar.tif",
     {
         "rvi": "4 * HV / (HH + HV)",
@@ -144,7 +144,7 @@ sar_features = rf.preprocess.band_math(
 )
 
 # 3. Quick normalized difference helper: (A - B) / (A + B)
-nd = rf.preprocess.normalized_difference(
+nd = eb.preprocess.normalized_difference(
     s2_topo, "B8", "B4", name="NDVI", clip=(-1.0, 1.0)
 )
 ```
@@ -159,10 +159,10 @@ nd = rf.preprocess.normalized_difference(
 - **`raster_pca`**: Uses two-pass proportional windowed sampling (`n_samples`, `block_size`), optional `StandardScaler` (`standardize=True`), and block-wise transformation to `float32` bands (`PC1`, `PC2`, ...)—supporting fixed component counts, variance-ratio thresholds (e.g., `n_components=0.95`), and direct GeoTIFF / COG export (`cog=True`).
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # Per-band 2-98% percentile stretch
-stretched = rf.preprocess.normalize_raster(
+stretched = eb.preprocess.normalize_raster(
     s2_topo,
     method="percentile",
     percentiles=(2.0, 98.0),
@@ -170,7 +170,7 @@ stretched = rf.preprocess.normalize_raster(
 )
 
 # Windowed PCA retaining 95% of variance, streamed directly to a COG
-pca_res = rf.preprocess.raster_pca(
+pca_res = eb.preprocess.raster_pca(
     "s2_ready.tif",
     n_components=0.95,
     standardize=True,
@@ -190,13 +190,13 @@ print(pca_res.summary())
 - **`change_vector_analysis`**: Computes Change Vector Analysis (CVA) between two dates (`t1` and `t2`) across 2 or more bands—producing Euclidean `magnitude`, change direction `angle` in `[0°, 360°)` for 2-band comparisons, and an optional binary `change_mask` when `threshold` is given (with optional `auto_align=True`).
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # 1. Radiometrically match t2 onto t1 before change detection
-t2_matched = rf.preprocess.hist_match("s2_2025.tif", "s2_2020.tif")
+t2_matched = eb.preprocess.hist_match("s2_2025.tif", "s2_2020.tif")
 
 # 2. 2-band Change Vector Analysis with automatic alignment and threshold mask
-cva = rf.preprocess.change_vector_analysis(
+cva = eb.preprocess.change_vector_analysis(
     "s2_2020.tif",
     t2_matched,
     bands=("B4", "B8"),
@@ -212,7 +212,7 @@ print(cva.descriptions)  # ('magnitude', 'angle', 'change_mask')
 Compare two integer classification maps (`t1` → `t2`) to compute a vectorized `(K, K)` pixel transition matrix, automatic hectare area matrix for projected CRSs (`area_matrix_ha`), structured transition records, and a 2-band `int32` output raster (`("transition_code", "changed")`) with optional COG export:
 
 ```python
-change = rf.preprocess.thematic_change(
+change = eb.preprocess.thematic_change(
     "landcover_2020.tif",
     "landcover_2025.tif",
     class_names={1: "Forest", 2: "Shrub", 3: "Open"},
@@ -232,10 +232,10 @@ print(change.code_to_transition)  # e.g. {103: (1, 3), ...}
 - **`mosaic_rasters`**: Combines multiple tiles across differing CRSs onto a unified grid with five overlap blending strategies (`"first"`, `"last"`, `"min"`, `"max"`, `"mean"`), optional radiometric harmonization (`match_hist=True`), and GeoTIFF / COG export.
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # Seamless mosaic with histogram matching and COG output
-mosaic = rf.preprocess.mosaic_rasters(
+mosaic = eb.preprocess.mosaic_rasters(
     ["tile_west.tif", "tile_east.tif"],
     method="mean",
     match_hist=True,
@@ -244,7 +244,7 @@ mosaic = rf.preprocess.mosaic_rasters(
 )
 
 # Subset the mosaic to an AOI polygon (auto-reprojected to raster CRS)
-clipped = rf.preprocess.clip_raster(
+clipped = eb.preprocess.clip_raster(
     mosaic,
     "study_area.gpkg",
     crop=True,
@@ -261,10 +261,10 @@ clipped = rf.preprocess.clip_raster(
 - **`temporal_composite`**: Builds cloud-free multi-date composites per band (`"median"`, `"mean"`, `"min"`, `"max"`, `"std"`, or `"percentile"`) while ignoring NoData/cloud-masked pixels and keeping persistently cloudy pixels as NoData without NumPy all-NaN warnings.
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # 1. Build a cloud-free seasonal median composite across cloud-masked dates
-s2_comp = rf.preprocess.temporal_composite(
+s2_comp = eb.preprocess.temporal_composite(
     ["s2_jan.tif", "s2_feb.tif", "s2_mar.tif", "s2_apr.tif"],
     method="median",
     align=True,
@@ -273,7 +273,7 @@ s2_comp = rf.preprocess.temporal_composite(
 )
 
 # 2. Stack spectral composite, DEM, and custom indices into one ML feature cube
-feature_stack = rf.preprocess.stack_rasters(
+feature_stack = eb.preprocess.stack_rasters(
     [s2_comp, "dem_30m.tif", "ndvi.tif"],
     align=True,
     resampling=["bilinear", "bilinear", "bilinear"],
@@ -292,10 +292,10 @@ Summarize continuous rasters (such as biomass or carbon stock) or categorical la
 - **Categorical mode (`categorical=True`):** Computes per-class pixel counts and automatic hectare areas (`*_ha`) for projected CRSs, with optional human-readable `class_names` and direct GeoPackage export (`out_path`).
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # 1. Continuous zonal summary: carbon stock per forest concession polygon
-agb_summary = rf.preprocess.zonal_stats(
+agb_summary = eb.preprocess.zonal_stats(
     "outputs/agb_cog.tif",
     "concessions.gpkg",
     stats=("count", "mean", "std", "p10", "p90"),
@@ -304,7 +304,7 @@ agb_summary = rf.preprocess.zonal_stats(
 )
 
 # 2. Categorical zonal summary: land-cover area in hectares per administrative unit
-lc_areas = rf.preprocess.zonal_stats(
+lc_areas = eb.preprocess.zonal_stats(
     "outputs/landcover_clean_cog.tif",
     "districts.gpkg",
     categorical=True,
@@ -324,10 +324,10 @@ Compute NoData-safe C-speed moving-window statistics (`"mean"`, `"std"`, `"var"`
 - **NoData gap-filling (`preserve_nodata=False`):** Fill small isolated NoData holes using valid neighborhood statistics while requiring at least `min_valid` valid neighbors.
 
 ```python
-import rsflow as rf
+import eo_brew as eb
 
 # 1. Append 5x5 circular NIR texture features directly onto a multispectral stack
-s2_texture = rf.preprocess.focal_stats(
+s2_texture = eb.preprocess.focal_stats(
     s2_topo,
     stats=("mean", "std", "range"),
     size=5,
@@ -341,7 +341,7 @@ print(s2_texture.descriptions)
 # ('B4', 'B8', 'B11', 'B8_mean_5x5', 'B8_std_5x5', 'B8_range_5x5')
 
 # 2. Gap-fill isolated NoData holes using a 3x3 local median
-dem_filled = rf.preprocess.focal_stats(
+dem_filled = eb.preprocess.focal_stats(
     "dem_with_holes.tif",
     stats="median",
     size=3,

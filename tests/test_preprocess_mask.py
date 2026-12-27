@@ -1,4 +1,4 @@
-"""Unit tests for rsflow.preprocess.mask (cloud masking and reflectance scaling)."""
+"""Unit tests for eo_brew.preprocess.mask (cloud masking and reflectance scaling)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from rasterio import Affine
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-import rsflow as rf
-from rsflow.io import RasterData, read_raster, write_raster
-from rsflow.preprocess import (
+import eo_brew as eb
+from eo_brew.io import RasterData, read_raster, write_raster
+from eo_brew.preprocess import (
     apply_mask,
     mask_landsat_qa,
     mask_sentinel2_scl,
@@ -326,4 +326,4 @@ def test_preprocess_mask_exports() -> None:
         "mask_landsat_qa",
         "scale_reflectance",
     }
-    assert expected.issubset(set(rf.preprocess.__all__))
+    assert expected.issubset(set(eb.preprocess.__all__))

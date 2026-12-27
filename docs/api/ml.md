@@ -1,8 +1,8 @@
-# `rsflow.ml`
+# `eo_brew.ml`
 
 Vector sample extraction, Spatial Block Cross-Validation, model training, memory-safe windowed raster inference, independent map validation, windowed unsupervised clustering, and post-classification cleanup.
 
-::: rsflow.ml
+::: eo_brew.ml
     options:
       members:
         - SampleData
