@@ -55,10 +55,16 @@ nav:
   - Home: index.md
   - Getting Started: getting-started.md
   - User Guide:
-      - I/O & Cloud-Optimized GeoTIFF: guide/io.md
-      - Preprocessing & Analysis: guide/preprocess.md
+      - I/O, Alignment & Stacking: guide/io.md
+      - Preprocessing & Calibration: guide/preprocess.md
+      - Spectral Math & PCA: guide/spectral.md
+      - Temporal Compositing & Change: guide/temporal.md
+      - Spatial Analysis & Vectorization: guide/spatial.md
       - Spatial-Aware Machine Learning: guide/ml.md
   - API Reference:
       - eo_brew.io: api/io.md
       - eo_brew.preprocess: api/preprocess.md
+      - eo_brew.spectral: api/spectral.md
+      - eo_brew.temporal: api/temporal.md
+      - eo_brew.spatial: api/spatial.md
       - eo_brew.ml: api/ml.md

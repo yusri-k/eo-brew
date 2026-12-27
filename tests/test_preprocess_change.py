@@ -1,4 +1,4 @@
-"""Unit tests for eo_brew.preprocess.change (hist_match and change_vector_analysis)."""
+"""Unit tests for hist_match (preprocess) and change detection (temporal)."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from scipy.stats import spearmanr
 
 import eo_brew as eb
 from eo_brew.io import RasterData, is_cog, read_raster
-from eo_brew.preprocess import (
+from eo_brew.preprocess import hist_match
+from eo_brew.temporal import (
     ThematicChangeResult,
     change_vector_analysis,
-    hist_match,
     thematic_change,
 )
 
@@ -416,9 +416,9 @@ def test_thematic_change_geographic_auto_align_negative_and_errors() -> None:
 
 
 def test_preprocess_change_exports() -> None:
+    assert "hist_match" in eb.preprocess.__all__
     assert {
-        "hist_match",
         "change_vector_analysis",
         "ThematicChangeResult",
         "thematic_change",
-    }.issubset(set(eb.preprocess.__all__))
+    }.issubset(set(eb.temporal.__all__))

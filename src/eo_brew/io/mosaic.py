@@ -24,9 +24,8 @@ from eo_brew._internal import (
     load_raster,
     save_raster_output,
 )
-from eo_brew.io import RasterData
-from eo_brew.preprocess.align import _resolve_resampling
-from eo_brew.preprocess.change import hist_match
+from eo_brew.io.align import _resolve_resampling
+from eo_brew.io.raster import RasterData
 
 GeometryInput: TypeAlias = (
     str | Path | gpd.GeoDataFrame | BaseGeometry | Sequence[BaseGeometry]
@@ -547,6 +546,8 @@ def mosaic_rasters(
             nodata=ref_nd,
             descriptions=ref_orig.descriptions,
         )
+        from eo_brew.preprocess.radiometric import hist_match
+
         harmonized: list[RasterData] = []
         for idx, tile in enumerate(working_tiles):
             if idx == reference_index:

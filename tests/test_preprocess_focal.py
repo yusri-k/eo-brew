@@ -1,4 +1,4 @@
-"""Unit tests for eo_brew.preprocess.focal (focal_stats)."""
+"""Unit tests for eo_brew.spatial.focal (focal_stats)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from rasterio.transform import from_origin
 
 import eo_brew as eb
 from eo_brew.io import RasterData, is_cog, read_raster
-from eo_brew.preprocess import focal_stats
+from eo_brew.spatial import focal_stats
 
 
 def _make_raster(
@@ -205,4 +205,4 @@ def test_focal_stats_band_subset_append_cog_and_errors(tmp_path: Path) -> None:
 
 
 def test_preprocess_focal_export() -> None:
-    assert "focal_stats" in eb.preprocess.__all__
+    assert "focal_stats" in eb.spatial.__all__

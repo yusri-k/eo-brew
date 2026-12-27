@@ -1,4 +1,4 @@
-"""Unit tests for eo_brew.preprocess.topo (slope, aspect, illumination, correction)."""
+"""Unit tests for terrain slope/aspect (spatial) and topo correction (preprocess)."""
 
 from __future__ import annotations
 
@@ -13,11 +13,8 @@ from rasterio.transform import from_origin
 
 import eo_brew as eb
 from eo_brew.io import RasterData, read_raster, write_raster
-from eo_brew.preprocess import (
-    compute_illumination,
-    compute_slope_aspect,
-    topo_correct,
-)
+from eo_brew.preprocess import compute_illumination, topo_correct
+from eo_brew.spatial import compute_slope_aspect
 
 
 def _make_raster(
@@ -414,11 +411,5 @@ def test_topo_validation_errors() -> None:
 
 
 def test_preprocess_topo_exports() -> None:
-    expected = {
-        "align_to_reference",
-        "align_rasters",
-        "compute_slope_aspect",
-        "compute_illumination",
-        "topo_correct",
-    }
-    assert expected.issubset(set(eb.preprocess.__all__))
+    assert {"compute_illumination", "topo_correct"}.issubset(set(eb.preprocess.__all__))
+    assert "compute_slope_aspect" in eb.spatial.__all__

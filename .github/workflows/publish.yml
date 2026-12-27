@@ -1,9 +1,16 @@
 name: Publish to PyPI
 
+# PyPI publishing is deferred for now (GitHub-first releases).
+# Automatic tag triggers ("v*") are intentionally disabled so creating a GitHub
+# Release (e.g., v0.1.0) will not trigger a failing PyPI upload before Trusted
+# Publishing is configured on PyPI. Run manually via workflow_dispatch when ready.
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to verify against pyproject.toml (e.g., v0.1.0)"
+        required: true
+        type: string
 
 jobs:
   build:
@@ -28,7 +35,8 @@ jobs:
       - name: Verify tag matches package version
         shell: bash
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          TAG_VERSION="${{ inputs.tag }}"
+          TAG_VERSION="${TAG_VERSION#v}"
           python - "$TAG_VERSION" <<'PY'
           import sys
           import tomllib
@@ -41,8 +49,8 @@ jobs:
           toml_version = pyproject["project"]["version"]
           pkg_version = eo_brew.__version__
 
-          print(f"Tag version:     {tag_version}")
-          print(f"pyproject.toml:  {toml_version}")
+          print(f"Tag version:         {tag_version}")
+          print(f"pyproject.toml:      {toml_version}")
           print(f"eo_brew.__version__: {pkg_version}")
 
           if not (tag_version == toml_version == pkg_version):
