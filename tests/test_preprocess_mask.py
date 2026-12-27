@@ -316,9 +316,6 @@ def test_scale_reflectance_validation_errors(synthetic_raster_data: RasterData) 
 
 def test_preprocess_mask_exports() -> None:
     expected = {
-        "align_to_reference",
-        "align_rasters",
-        "compute_slope_aspect",
         "compute_illumination",
         "topo_correct",
         "apply_mask",

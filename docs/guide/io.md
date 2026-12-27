@@ -1,6 +1,6 @@
-# I/O, Cloud-Optimized GeoTIFF & Polygonization
+# I/O, Alignment & Stacking
 
-The `eo_brew.io` module provides a lightweight GeoTIFF/COG I/O layer, categorical raster-to-vector polygonization (`polygonize_raster`), and an optional lazy bridge to `xarray`/`rioxarray`.
+The `eo_brew.io` module provides GeoTIFF and Cloud-Optimized GeoTIFF (COG) I/O, multi-raster alignment, AOI clipping, multi-tile mosaicking, layer stacking, and an optional lazy bridge to `xarray`/`rioxarray`.
 
 ## Reading Rasters
 
@@ -53,42 +53,76 @@ assert eb.io.is_cog(cog_path) is True
 !!! note "Memory-safe COG creation"
     Because GDAL's `COG` driver is CreateCopy-only, `write_cog` writes a temporary uncompressed GeoTIFF inside `tempfile.TemporaryDirectory()` and converts it on disk via `rasterio.shutil.copy(..., driver="COG")`, leaving no leftover temporary files.
 
-## Raster-to-Vector Polygonization (`polygonize_raster`)
+---
 
-Convert integer categorical maps (such as cleaned land-cover classifications, unsupervised clusters, binary masks, or `thematic_change` outputs) into vector polygons as a `GeoDataFrame` or directly to GeoPackage (`.gpkg`) / GeoJSON (`.geojson`):
+## Multi-Raster Alignment
 
-- Filters small polygons (`min_area_ha`) **before** `dissolve=True` so isolated noise patches are removed instead of merged into `MultiPolygon` features.
-- Supports optional topology-preserving simplification (`simplify_tolerance`), class subsetting (`classes`), human-readable `class_names`, and automatic `area_ha` computation for projected CRSs.
+Use `align_to_reference` for a single raster or `align_rasters` for a batch. When a source already shares the exact `crs`, `transform`, `height`, `width`, and `nodata` of the reference, `eo-brew` copies the data directly without unnecessary re-interpolation.
 
 ```python
-# 1. Export a cleaned classification map to a GeoPackage layer
-lc_gdf = eb.io.polygonize_raster(
-    "outputs/landcover_clean_cog.tif",
-    class_names={1: "forest", 2: "shrub", 3: "open"},
-    min_area_ha=0.5,
-    dissolve=True,
-    simplify_tolerance=5.0,
-    out_path="outputs/landcover.gpkg",
-    layer="land_cover",
-)
+import eo_brew as eb
 
-# 2. Export only changed pixels (band 2 == 1) from thematic_change to GeoJSON
-change_gdf = eb.io.polygonize_raster(
-    "outputs/thematic_change_cog.tif",
-    band=2,
-    classes=[1],
-    connectivity=8,
-    out_path="outputs/deforestation_patches.geojson",
+s2, scl, dem = eb.io.align_rasters(
+    ["s2_10m.tif", "scl_20m.tif", "dem_30m.tif"],
+    reference="s2_10m.tif",
+    resampling=["bilinear", "nearest", "bilinear"],
+    out_dir="aligned/",
+    cog=True,
 )
 ```
 
+!!! tip "Choosing `resampling`: `bilinear` vs `nearest`"
+    - Use **`"bilinear"`** (or `"cubic"`) for continuous physical rasters such as surface reflectance bands and elevation (DEMs).
+    - Always use **`"nearest"`** (or `"mode"`) for discrete/categorical layers such as Sentinel-2 `SCL`, Landsat `QA_PIXEL`, or land-cover maps so class codes and bitmasks are never corrupted by interpolation.
+
+---
+
+## Spatial Clipping, Mosaicking & Stacking
+
+- **`clip_raster`**: Crops and/or masks a raster to an AOI vector (file path, `GeoDataFrame`, or `shapely` geometry) with automatic CRS reprojection, `crop=True`/`False`, `invert=True`, and safe `float32` + `NaN` promotion for integer rasters without NoData.
+- **`mosaic_rasters`**: Combines multiple tiles across differing CRSs onto a unified grid with five overlap blending strategies (`"first"`, `"last"`, `"min"`, `"max"`, `"mean"`), optional radiometric harmonization (`match_hist=True`), and GeoTIFF / COG export.
+- **`stack_rasters`**: Concatenates separate single- or multi-band layers (e.g., optical bands, DEM, spectral indices) along the band axis with optional `align=True`, mixed-dtype & NoData harmonization, custom `band_names`, and COG export.
+
+```python
+import eo_brew as eb
+
+# Seamless mosaic with histogram matching and COG output
+mosaic = eb.io.mosaic_rasters(
+    ["tile_west.tif", "tile_east.tif"],
+    method="mean",
+    match_hist=True,
+    out_path="outputs/mosaic_cog.tif",
+    cog=True,
+)
+
+# Subset the mosaic to an AOI polygon (auto-reprojected to raster CRS)
+clipped = eb.io.clip_raster(
+    mosaic,
+    "study_area.gpkg",
+    crop=True,
+    out_path="outputs/study_area_cog.tif",
+    cog=True,
+)
+
+# Stack optical composite, DEM, and custom indices into one ML feature cube
+feature_stack = eb.io.stack_rasters(
+    [clipped, "dem_30m.tif", "ndvi.tif"],
+    align=True,
+    resampling=["bilinear", "bilinear", "bilinear"],
+    out_path="outputs/feature_stack_cog.tif",
+    cog=True,
+)
+```
+
+---
+
 ## Optional `xarray` Interoperability
 
-When `eo-brew[xarray]` is installed, convert seamlessly between `RasterData` and georeferenced `xarray.DataArray` objects with pixel-center `x`/`y` coordinates and `.rio` CRS/transform/NoData metadata:
+When `eo-brew[xarray]` is installed (`pip install "eo-brew[xarray] @ git+https://github.com/yusri-k/eo-brew.git"`), convert seamlessly between `RasterData` and georeferenced `xarray.DataArray` objects with pixel-center `x`/`y` coordinates and `.rio` CRS/transform/NoData metadata:
 
 ```python
 da = eb.io.to_xarray(r)  # -> xarray.DataArray(band, y, x)
 r_back = eb.io.from_xarray(da)  # -> RasterData (accepts 2D or 3D DataArray)
 ```
 
-If `xarray` or `rioxarray` is not installed, `import eo_brew` still succeeds; calling `to_xarray` or `from_xarray` raises an informative `ImportError` instructing `pip install "eo-brew[xarray]"`.
+If `xarray` or `rioxarray` is not installed, `import eo_brew` still succeeds; calling `to_xarray` or `from_xarray` raises an informative `ImportError`.

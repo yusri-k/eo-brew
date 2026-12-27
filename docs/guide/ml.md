@@ -1,6 +1,6 @@
 # Spatial-Aware Machine Learning
 
-The `eo_brew.ml` module connects raster stacks and vector ground-truth layers to `scikit-learn` workflows with spatial cross-validation, memory-safe windowed inference, independent map validation, windowed unsupervised clustering, and C-speed post-classification cleanup.
+The `eo_brew.ml` module connects raster stacks and vector ground-truth layers to `scikit-learn` workflows with spatial cross-validation, memory-safe windowed inference, independent map validation, and windowed unsupervised clustering.
 
 ## 1. Extracting Training Samples
 
@@ -138,33 +138,5 @@ clusters = eb.ml.unsupervised_cluster(
 print(clusters.cluster_counts, clusters.inertia)
 ```
 
----
-
-## 7. Post-Classification Cleanup (`sieve_classes`, `majority_filter`)
-
-Classified land-cover maps often contain isolated single-pixel "salt-and-pepper" noise. `eo_brew.ml` provides two C-speed vectorized categorical cleanup filters (requiring integer class maps):
-
-- **`sieve_classes`**: Wraps GDAL's `rasterio.features.sieve` to remove connected patches smaller than `size` pixels (4- or 8-connectivity) while leaving NoData pixels untouched.
-- **`majority_filter`**: Applies a separable `size × size` modal filter via `scipy.ndimage.convolve1d` with deterministic tie-breaking that preserves the center pixel's original class on ties, plus optional NoData preservation (`preserve_nodata=True`) or gap-filling (`preserve_nodata=False`).
-
-```python
-# 1. Remove isolated patches smaller than 10 pixels (8-way connectivity)
-lc_sieved = eb.ml.sieve_classes(
-    "outputs/landcover_cog.tif",
-    size=10,
-    connectivity=8,
-)
-
-# 2. Apply a 3x3 majority filter and export directly as a COG
-lc_clean = eb.ml.majority_filter(
-    lc_sieved,
-    size=3,
-    preserve_nodata=True,
-    out_path="outputs/landcover_clean_cog.tif",
-    cog=True,
-)
-```
-
-!!! tip "Export cleaned maps as vector polygons"
-    Once cleaned with `sieve_classes` / `majority_filter`, convert the integer map directly into a dissolved GeoPackage or GeoJSON layer using `eb.io.polygonize_raster(lc_clean, class_names=..., dissolve=True, out_path="outputs/landcover.gpkg")`.
-
+!!! tip "Post-classification cleanup & vector export"
+    Clean isolated noise patches on integer land-cover or cluster maps with `eb.spatial.sieve_classes` and `eb.spatial.majority_filter`, then export directly to GeoPackage/GeoJSON with `eb.spatial.polygonize_raster`—see the [Spatial Analysis Guide](spatial.md).

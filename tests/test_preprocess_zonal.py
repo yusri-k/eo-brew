@@ -1,4 +1,4 @@
-"""Unit tests for eo_brew.preprocess.zonal (zonal_stats)."""
+"""Unit tests for eo_brew.spatial.zonal (zonal_stats)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from shapely.geometry import box
 
 import eo_brew as eb
 from eo_brew.io import RasterData, write_raster
-from eo_brew.preprocess import zonal_stats
+from eo_brew.spatial import zonal_stats
 
 
 def _make_raster(
@@ -252,4 +252,4 @@ def test_zonal_stats_multiband_empty_zones_and_errors() -> None:
 
 
 def test_preprocess_zonal_export() -> None:
-    assert "zonal_stats" in eb.preprocess.__all__
+    assert "zonal_stats" in eb.spatial.__all__

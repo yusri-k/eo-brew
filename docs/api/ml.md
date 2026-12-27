@@ -1,6 +1,6 @@
 # `eo_brew.ml`
 
-Vector sample extraction, Spatial Block Cross-Validation, model training, memory-safe windowed raster inference, independent map validation, windowed unsupervised clustering, and post-classification cleanup.
+Vector sample extraction, Spatial Block Cross-Validation, model training, memory-safe windowed raster inference, independent map validation, and windowed unsupervised clustering.
 
 ::: eo_brew.ml
     options:
@@ -17,5 +17,3 @@ Vector sample extraction, Spatial Block Cross-Validation, model training, memory
         - validate_map
         - ClusterResult
         - unsupervised_cluster
-        - sieve_classes
-        - majority_filter

@@ -1,4 +1,4 @@
-"""Unit tests verifying cog=True output parity across eo_brew.preprocess functions."""
+"""Unit tests verifying cog=True output parity across eo_brew functions."""
 
 from __future__ import annotations
 
@@ -8,21 +8,23 @@ import numpy as np
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-from eo_brew.io import RasterData, is_cog
-from eo_brew.preprocess import (
+from eo_brew.io import (
+    RasterData,
     align_rasters,
     align_to_reference,
+    is_cog,
+)
+from eo_brew.preprocess import (
     apply_mask,
-    band_math,
-    change_vector_analysis,
     hist_match,
     mask_landsat_qa,
     mask_sentinel2_scl,
     normalize_raster,
-    normalized_difference,
     scale_reflectance,
     topo_correct,
 )
+from eo_brew.spectral import band_math, normalized_difference
+from eo_brew.temporal import change_vector_analysis
 
 
 def _make_raster(

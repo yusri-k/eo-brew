@@ -1,4 +1,4 @@
-"""Unit tests for eo_brew.preprocess.transform (normalize_raster and raster_pca)."""
+"""Unit tests for normalize_raster (preprocess) and raster_pca (spectral)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ from rasterio.transform import from_origin
 
 import eo_brew as eb
 from eo_brew.io import RasterData, is_cog, read_raster, write_raster
-from eo_brew.preprocess import PCAResult, normalize_raster, raster_pca
+from eo_brew.preprocess import normalize_raster
+from eo_brew.spectral import PCAResult, raster_pca
 
 
 def _make_correlated_4band_64x64() -> tuple[RasterData, np.ndarray]:
@@ -341,6 +342,5 @@ def test_raster_pca_validation_errors() -> None:
 
 
 def test_preprocess_transform_exports() -> None:
-    assert {"normalize_raster", "PCAResult", "raster_pca"}.issubset(
-        set(eb.preprocess.__all__)
-    )
+    assert "normalize_raster" in eb.preprocess.__all__
+    assert {"PCAResult", "raster_pca"}.issubset(set(eb.spectral.__all__))

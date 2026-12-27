@@ -2,7 +2,6 @@
 
 An ergonomic, lightweight Python toolkit for remote sensing preprocessing and spatial-aware machine learning, inspired by R's `RStoolbox`.
 
-[![PyPI](https://img.shields.io/pypi/v/eo-brew)](https://pypi.org/project/eo-brew/)
 [![CI](https://github.com/yusri-k/eo-brew/actions/workflows/ci.yml/badge.svg)](https://github.com/yusri-k/eo-brew/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-MkDocs%20Material-009688?logo=materialformkdocs&logoColor=white)](https://yusri-k.github.io/eo-brew/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/downloads/)
@@ -13,37 +12,34 @@ An ergonomic, lightweight Python toolkit for remote sensing preprocessing and sp
 
 ## Why `eo-brew`?
 
-- **Lightweight, pre-built wheels only** — Built on `numpy`, `scipy`, `rasterio`, `scikit-learn`, and `geopandas` with no PyTorch/TensorFlow bloat or brittle system GDAL compilation (`xarray`/`rioxarray` stay strictly optional).
-- **End-to-end, sensor-agnostic preprocessing** — Composable vectorized utilities for multi-raster alignment, ROI clipping & mosaicking, layer stacking, cloud-free temporal compositing, cloud masking, reflectance scaling, topographic correction, safe AST band math, normalization/PCA, change detection (CVA & thematic matrices), and zonal/focal statistics.
-- **Spatial-aware ML & memory-safe inference** — Built-in Spatial Block Cross-Validation prevents spatial data leakage, windowed inference and clustering handle large scenes without exhausting RAM, plus independent map validation and C-speed post-classification cleanup.
+- **Lightweight, pre-built wheels & lazy imports** — Built on `numpy`, `scipy`, `rasterio`, `scikit-learn`, and `geopandas` with no PyTorch/TensorFlow bloat or brittle system GDAL compilation (`xarray`/`rioxarray` stay strictly optional). Top-level `import eo_brew` loads all 6 submodules lazily (PEP 562) so heavy libraries stay unloaded until accessed.
+- **Clean 6-module architecture** — Flat, single-level namespaces (`io`, `preprocess`, `spectral`, `temporal`, `spatial`, `ml`) separating grid I/O, scene calibration, spectral feature engineering, multi-date change analysis, spatial/vector operations, and spatial-aware ML.
+- **Spatial-aware ML & memory-safe inference** — Built-in Spatial Block Cross-Validation prevents spatial data leakage, while windowed inference, PCA, and clustering handle large scenes without exhausting RAM.
 - **Cloud-native COG ready** — Consistent `cog=True` Cloud-Optimized GeoTIFF export across raster I/O, preprocessing utilities, and windowed ML outputs, with built-in `is_cog` verification.
 
-## Key Features
+## Key Features (6 Modules, 46 Public Exports)
 
 | Module | Purpose | Public API |
 | :--- | :--- | :--- |
-| **`eo_brew.io`** | GeoTIFF/COG I/O, raster polygonization & lazy `xarray` bridge | `RasterData`, `read_raster`, `write_raster`, `write_cog`, `is_cog`, `polygonize_raster`, `to_xarray`, `from_xarray` |
-| **`eo_brew.preprocess`** | Alignment, clipping, mosaicking, stacking, compositing, zonal & focal stats, masking, scaling, terrain correction, band math, normalization, PCA, CVA & thematic change | `align_to_reference`, `align_rasters`, `clip_raster`, `mosaic_rasters`, `stack_rasters`, `temporal_composite`, `zonal_stats`, `focal_stats`, `apply_mask`, `mask_sentinel2_scl`, `mask_landsat_qa`, `scale_reflectance`, `compute_slope_aspect`, `compute_illumination`, `topo_correct`, `band_math`, `normalized_difference`, `normalize_raster`, `PCAResult`, `raster_pca`, `hist_match`, `change_vector_analysis`, `ThematicChangeResult`, `thematic_change` |
-| **`eo_brew.ml`** | Sample extraction, Spatial Block CV, training, windowed prediction, map validation, clustering & post-classification cleanup | `SampleData`, `extract_samples`, `spatial_block_groups`, `spatial_block_cv`, `compute_metrics`, `RasterModel`, `fit_from_vector`, `predict_to_raster`, `ValidationResult`, `validate_map`, `ClusterResult`, `unsupervised_cluster`, `sieve_classes`, `majority_filter` |
+| **`eo_brew.io`** | GeoTIFF/COG I/O, alignment, clipping, mosaicking, stacking & lazy `xarray` bridge | `RasterData`, `read_raster`, `write_raster`, `write_cog`, `is_cog`, `to_xarray`, `from_xarray`, `align_to_reference`, `align_rasters`, `clip_raster`, `mosaic_rasters`, `stack_rasters` |
+| **`eo_brew.preprocess`** | Cloud/QA masking, reflectance scaling, terrain illumination correction, normalization & histogram matching | `apply_mask`, `mask_sentinel2_scl`, `mask_landsat_qa`, `scale_reflectance`, `compute_illumination`, `topo_correct`, `normalize_raster`, `hist_match` |
+| **`eo_brew.spectral`** | Safe AST band math, normalized differences & windowed PCA | `band_math`, `normalized_difference`, `PCAResult`, `raster_pca` |
+| **`eo_brew.temporal`** | Cloud-free multi-date compositing, CVA & thematic change matrices | `temporal_composite`, `change_vector_analysis`, `ThematicChangeResult`, `thematic_change` |
+| **`eo_brew.spatial`** | Terrain derivatives, focal texture, zonal stats, post-processing & polygonization | `compute_slope_aspect`, `focal_stats`, `zonal_stats`, `sieve_classes`, `majority_filter`, `polygonize_raster` |
+| **`eo_brew.ml`** | Sample extraction, Spatial Block CV, training, windowed prediction, validation & clustering | `SampleData`, `extract_samples`, `spatial_block_groups`, `spatial_block_cv`, `compute_metrics`, `RasterModel`, `fit_from_vector`, `predict_to_raster`, `ValidationResult`, `validate_map`, `ClusterResult`, `unsupervised_cluster` |
 
 ## Installation
 
-Install `eo-brew` from PyPI:
+Install `eo-brew` directly from GitHub:
 
 ```bash
-pip install eo-brew
+pip install git+https://github.com/yusri-k/eo-brew.git
 ```
 
 With optional `xarray` / `rioxarray` interoperability:
 
 ```bash
-pip install "eo-brew[xarray]"
-```
-
-Or install the latest development version from GitHub:
-
-```bash
-pip install "git+https://github.com/yusri-k/eo-brew.git"
+pip install "eo-brew[xarray] @ git+https://github.com/yusri-k/eo-brew.git"
 ```
 
 For local development, testing, and building documentation:
@@ -60,7 +56,7 @@ pip install -e ".[dev,xarray,docs]"
 import eo_brew as eb
 
 # 1. Align multi-resolution inputs to a 10 m Sentinel-2 grid
-s2, scl, dem = eb.preprocess.align_rasters(
+s2, scl, dem = eb.io.align_rasters(
     ["s2_10m.tif", "scl_20m.tif", "dem_30m.tif"],
     reference="s2_10m.tif",
     resampling=["bilinear", "nearest", "bilinear"],
@@ -71,16 +67,32 @@ s2_masked = eb.preprocess.mask_sentinel2_scl(s2, scl, nodata=0)
 s2_sr = eb.preprocess.scale_reflectance(
     s2_masked, sensor="sentinel2_pb04", nodata=-9999.0
 )
-s2_ready = eb.preprocess.topo_correct(
+s2_topo = eb.preprocess.topo_correct(
     s2_sr,
     dem,
     sun_zenith=38.0,
     sun_azimuth=135.0,
     method="scs+c",
-    out_path="s2_ready.tif",
 )
 
-# 3. Train a spatial-aware Random Forest regressor with Spatial Block CV
+# 3. Engineer spectral indices and local texture features
+s2_idx = eb.spectral.band_math(
+    s2_topo,
+    {"NDVI": "(B8 - B4) / (B8 + B4)", "NDMI": "(B8 - B11) / (B8 + B11)"},
+    append=True,
+    clip=(-1.0, 1.0),
+)
+s2_ready = eb.spatial.focal_stats(
+    s2_idx,
+    stats=["mean", "std"],
+    size=3,
+    bands=["B8"],
+    append=True,
+    out_path="s2_ready.tif",
+    cog=True,
+)
+
+# 4. Train a spatial-aware Random Forest regressor with Spatial Block CV
 model = eb.ml.fit_from_vector(
     s2_ready,
     "carbon_plots.gpkg",
@@ -91,7 +103,7 @@ model = eb.ml.fit_from_vector(
 )
 print(model.cv_summary)
 
-# 4. Stream windowed predictions + ensemble uncertainty directly to Cloud-Optimized GeoTIFFs
+# 5. Stream windowed predictions + ensemble uncertainty directly to Cloud-Optimized GeoTIFFs
 eb.ml.predict_to_raster(
     model,
     "s2_ready.tif",

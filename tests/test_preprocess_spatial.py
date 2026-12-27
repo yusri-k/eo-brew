@@ -1,4 +1,4 @@
-"""Unit tests for eo_brew.preprocess.spatial (clip_raster and mosaic_rasters)."""
+"""Unit tests for eo_brew.io.mosaic (clip_raster and mosaic_rasters)."""
 
 from __future__ import annotations
 
@@ -13,8 +13,14 @@ from rasterio.warp import transform_bounds
 from shapely.geometry import box
 
 import eo_brew as eb
-from eo_brew.io import RasterData, is_cog, read_raster, write_raster
-from eo_brew.preprocess import clip_raster, mosaic_rasters
+from eo_brew.io import (
+    RasterData,
+    clip_raster,
+    is_cog,
+    mosaic_rasters,
+    read_raster,
+    write_raster,
+)
 
 
 def _make_tile(
@@ -288,4 +294,4 @@ def test_mosaic_rasters_validation_errors() -> None:
 
 
 def test_preprocess_spatial_exports() -> None:
-    assert {"clip_raster", "mosaic_rasters"}.issubset(set(eb.preprocess.__all__))
+    assert {"clip_raster", "mosaic_rasters"}.issubset(set(eb.io.__all__))

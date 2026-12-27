@@ -17,7 +17,7 @@ from eo_brew._internal import (
     load_raster,
     save_raster_output,
 )
-from eo_brew.io import RasterData
+from eo_brew.io.raster import RasterData
 
 
 def _resolve_resampling(resampling: str | Resampling) -> Resampling:
