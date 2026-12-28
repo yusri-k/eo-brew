@@ -1,6 +1,6 @@
 # eo-brew
 
-An ergonomic, lightweight Python toolkit for remote sensing preprocessing and spatial-aware machine learning, inspired by R's `RStoolbox`.
+An ergonomic, lightweight Python toolkit for remote sensing preprocessing and spatial-aware machine learning.
 
 [![CI](https://github.com/yusri-k/eo-brew/actions/workflows/ci.yml/badge.svg)](https://github.com/yusri-k/eo-brew/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-MkDocs%20Material-009688?logo=materialformkdocs&logoColor=white)](https://yusri-k.github.io/eo-brew/)
@@ -122,4 +122,4 @@ assert eb.io.is_cog("agb_cog.tif")
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT License © 2026 [Yusri Khoirurrizqi](https://github.com/yusri-k) — see [LICENSE](LICENSE) for details.

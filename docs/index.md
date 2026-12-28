@@ -1,6 +1,6 @@
 # eo-brew
 
-**Lightweight, cloud-native Python toolkit for remote sensing preprocessing and spatial-aware machine learning**, inspired by R's `RStoolbox`.
+**Lightweight, cloud-native Python toolkit for remote sensing preprocessing and spatial-aware machine learning.**
 
 [![CI](https://github.com/yusri-k/eo-brew/actions/workflows/ci.yml/badge.svg)](https://github.com/yusri-k/eo-brew/actions/workflows/ci.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yusri-k/eo-brew/blob/main/examples/quickstart_colab.ipynb)
