@@ -341,6 +341,64 @@ def test_raster_pca_validation_errors() -> None:
         raster_pca(all_nd, n_components=2)
 
 
+def test_pca_result_loadings_and_exporters() -> None:
+    """Verify PCAResult variance %, loadings math, band_names, and exporters."""
+    raster, _ = _make_correlated_4band_64x64()
+    res = raster_pca(
+        raster,
+        n_components=3,
+        standardize=True,
+        n_samples=1500,
+        block_size=32,
+        random_state=42,
+    )
+
+    assert res.band_names == ("B2", "B3", "B4", "B8")
+    assert res.explained_variance is not None
+    assert res.explained_variance.shape == (3,)
+    np.testing.assert_allclose(
+        res.explained_variance_percent,
+        res.explained_variance_ratio * 100.0,
+    )
+    np.testing.assert_allclose(
+        res.cumulative_variance_percent,
+        res.cumulative_variance_ratio * 100.0,
+    )
+
+    # Components are unit vectors; squared loadings sum to explained_variance
+    assert res.loadings.shape == (3, 4)
+    np.testing.assert_allclose(np.sum(res.components**2, axis=1), 1.0, atol=1e-12)
+    np.testing.assert_allclose(
+        np.sum(res.loadings**2, axis=1),
+        res.explained_variance,
+        atol=1e-12,
+    )
+
+    # Dictionary exporter
+    as_dict = res.loadings_to_dict()
+    assert list(as_dict.keys()) == ["PC1", "PC2", "PC3"]
+    assert list(as_dict["PC1"].keys()) == ["B2", "B3", "B4", "B8"]
+    np.testing.assert_allclose(as_dict["PC1"]["B2"], res.loadings[0, 0])
+
+    # Pure-Python Markdown table exporter
+    md = res.to_markdown(top_n=2)
+    assert "| Component | Variance (%) | Cumulative (%) | Top Loadings |" in md
+    assert "| PC1 |" in md
+    assert "| PC3 |" in md
+
+    # Backward compatibility: direct construction without explained_variance
+    legacy = PCAResult(
+        estimator=res.estimator,
+        n_components=res.n_components,
+        feature_names=res.feature_names,
+        explained_variance_ratio=res.explained_variance_ratio,
+        cumulative_variance_ratio=res.cumulative_variance_ratio,
+        components=res.components,
+        n_samples_fit=res.n_samples_fit,
+    )
+    np.testing.assert_allclose(legacy.loadings, res.loadings)
+
+
 def test_preprocess_transform_exports() -> None:
     assert "normalize_raster" in eb.preprocess.__all__
     assert {"PCAResult", "raster_pca"}.issubset(set(eb.spectral.__all__))

@@ -17,13 +17,13 @@ An ergonomic, lightweight Python toolkit for remote sensing preprocessing and sp
 - **Spatial-aware ML & memory-safe inference** — Built-in Spatial Block Cross-Validation prevents spatial data leakage, while windowed inference, PCA, and clustering handle large scenes without exhausting RAM.
 - **Cloud-native COG ready** — Consistent `cog=True` Cloud-Optimized GeoTIFF export across raster I/O, preprocessing utilities, and windowed ML outputs, with built-in `is_cog` verification.
 
-## Key Features (6 Modules, 51 Public Exports)
+## Key Features (6 Modules, 52 Public Exports)
 
 | Module | Purpose | Public API |
 | :--- | :--- | :--- |
 | **`eo_brew.io`** | GeoTIFF/COG I/O, alignment, clipping, mosaicking, stacking, windowed apply & lazy `xarray` bridge | `RasterData`, `read_raster`, `write_raster`, `write_cog`, `is_cog`, `to_xarray`, `from_xarray`, `align_to_reference`, `align_rasters`, `clip_raster`, `mosaic_rasters`, `stack_rasters`, `apply_windowed` |
 | **`eo_brew.preprocess`** | Cloud/QA masking, reflectance scaling, terrain illumination correction, normalization & histogram matching | `apply_mask`, `mask_sentinel2_scl`, `mask_landsat_qa`, `scale_reflectance`, `compute_illumination`, `topo_correct`, `normalize_raster`, `hist_match` |
-| **`eo_brew.spectral`** | Safe AST band math, normalized differences & windowed PCA | `band_math`, `normalized_difference`, `PCAResult`, `raster_pca` |
+| **`eo_brew.spectral`** | Safe AST band math, normalized differences, windowed PCA (with loadings) & embedding similarity | `band_math`, `normalized_difference`, `PCAResult`, `raster_pca`, `raster_similarity` |
 | **`eo_brew.temporal`** | Cloud-free multi-date compositing, CVA & thematic change matrices | `temporal_composite`, `change_vector_analysis`, `ThematicChangeResult`, `thematic_change` |
 | **`eo_brew.spatial`** | Terrain derivatives, focal texture, zonal stats, post-processing & polygonization | `compute_slope_aspect`, `focal_stats`, `zonal_stats`, `sieve_classes`, `majority_filter`, `polygonize_raster` |
 | **`eo_brew.ml`** | Sample extraction, Spatial Block CV, training, windowed prediction, validation, Olofsson (2014) CI & clustering | `SampleData`, `extract_samples`, `spatial_block_groups`, `spatial_block_cv`, `compute_metrics`, `RasterModel`, `fit_from_vector`, `predict_to_raster`, `ConfusionMatrix`, `confusion_matrix`, `plot_confusion_matrix`, `OlofssonResult`, `ValidationResult`, `validate_map`, `ClusterResult`, `unsupervised_cluster` |

@@ -8,18 +8,21 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TypeAlias
+from typing import TYPE_CHECKING, TypeAlias
 
 import numpy as np
 from rasterio.crs import CRS
 
-from eo_brew.io.raster import RasterData, read_raster, write_cog, write_raster
+if TYPE_CHECKING:
+    from eo_brew.io.raster import RasterData
 
-RasterInput: TypeAlias = str | Path | RasterData
+RasterInput: TypeAlias = "str | Path | RasterData"
 
 
 def load_raster(raster: RasterInput) -> RasterData:
     """Load a raster path or return an existing :class:`RasterData` instance."""
+    from eo_brew.io.raster import RasterData, read_raster
+
     if isinstance(raster, RasterData):
         return raster
     if isinstance(raster, (str, Path)):
@@ -49,6 +52,8 @@ def save_raster_output(
     """Save a :class:`RasterData` as GeoTIFF or COG when ``out_path`` is set."""
     if out_path is None:
         return None
+    from eo_brew.io.raster import write_cog, write_raster
+
     descriptions = (
         raster.descriptions if any(d is not None for d in raster.descriptions) else None
     )
