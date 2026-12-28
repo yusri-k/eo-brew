@@ -1,6 +1,12 @@
 """Spatial-aware machine learning utilities for remote sensing workflows."""
 
 from eo_brew.ml.cluster import ClusterResult, unsupervised_cluster
+from eo_brew.ml.confusion import (
+    ConfusionMatrix,
+    OlofssonResult,
+    confusion_matrix,
+    plot_confusion_matrix,
+)
 from eo_brew.ml.cv import compute_metrics, spatial_block_cv, spatial_block_groups
 from eo_brew.ml.extract import SampleData, extract_samples
 from eo_brew.ml.model import RasterModel, fit_from_vector
@@ -16,6 +22,10 @@ __all__ = [
     "RasterModel",
     "fit_from_vector",
     "predict_to_raster",
+    "ConfusionMatrix",
+    "confusion_matrix",
+    "plot_confusion_matrix",
+    "OlofssonResult",
     "ValidationResult",
     "validate_map",
     "ClusterResult",

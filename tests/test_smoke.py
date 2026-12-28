@@ -65,6 +65,10 @@ EXPECTED_EXPORTS: dict[str, set[str]] = {
         "RasterModel",
         "fit_from_vector",
         "predict_to_raster",
+        "ConfusionMatrix",
+        "confusion_matrix",
+        "plot_confusion_matrix",
+        "OlofssonResult",
         "ValidationResult",
         "validate_map",
         "ClusterResult",
@@ -92,7 +96,7 @@ def test_submodules_accessible_and_export_parity() -> None:
         assert seen.isdisjoint(exported)
         seen |= exported
 
-    assert len(seen) == 47
+    assert len(seen) == 51
 
 
 def test_unknown_root_attribute_raises() -> None:

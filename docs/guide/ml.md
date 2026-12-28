@@ -101,11 +101,11 @@ assert eb.io.is_cog("outputs/agb_cog.tif")
 
 ---
 
-## 5. Independent Map Validation (`validate_map`)
+## 5. Independent Map Validation & Olofsson (2014) Area Estimates (`validate_map`)
 
 Validate any finished classification or continuous prediction raster against an independent reference point or polygon dataset (with automatic CRS reprojection and NoData filtering):
 
-- **Classification maps:** Computes `overall_accuracy`, `kappa`, `f1_macro`, `f1_weighted`, a `(K, K)` confusion matrix (rows = reference, columns = map), and per-class producer's accuracy (recall), user's accuracy (precision), and support. Pass `code_to_class=model.code_to_class` to compare integer-coded rasters against string labels.
+- **Classification maps:** Returns a remote-sensing [`ConfusionMatrix`](../api/ml.md) (**rows = map / predicted**, **columns = reference / true**) with UA/PA/CE/OE/OA/Kappa/F1 plus optional Markdown, CSV, dict, DataFrame, and lazy `matplotlib` plotting (`plot_confusion_matrix`). When `area_adjusted=True` (default), also computes **Olofsson et al. (2014)** unbiased area-adjusted accuracies, reference area estimates (pixels & hectares), and 95% confidence intervals using full mapped raster pixel counts as stratum weights *(assumes a probability sample)*.
 - **Regression maps:** Computes `r2`, `rmse`, `mae`, `bias` (mean error), and `rrmse` (relative RMSE %).
 
 ```python
@@ -114,8 +114,12 @@ val = eb.ml.validate_map(
     "validation_plots.gpkg",
     target_col="land_cover",
     code_to_class=lc_model.code_to_class,
+    area_adjusted=True,
+    z_score=1.96,
 )
 print(val.summary())
+print(val.confusion_matrix.to_markdown())
+fig, ax = eb.ml.plot_confusion_matrix(val.confusion_matrix, normalize="row")
 ```
 
 ---
