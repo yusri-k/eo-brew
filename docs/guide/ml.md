@@ -8,7 +8,7 @@ The `eo_brew.ml` module connects raster stacks and vector ground-truth layers to
 
 - Automatically reprojects the vector layer when its CRS differs from `raster.crs`.
 - Drops pixels containing `nodata` or non-finite values when `drop_nodata=True`.
-- Supports `max_samples_per_geometry` with deterministic `random_state` so large training polygons do not overwhelm smaller polygons.
+- Supports per-polygon pixel-space erosion (`erode_pixels`, `keep_small`) to drop mixed edge pixels, `max_samples_per_geometry`, and reproducible stratified sampling (`sampling="equal"|"proportional"`, `n_samples`, `max_per_class`).
 
 ```python
 import eo_brew as eb
@@ -16,9 +16,12 @@ import eo_brew as eb
 samples = eb.ml.extract_samples(
     "s2_ready.tif",
     "carbon_plots.gpkg",
-    target_col="agb_ton_ha",
+    target_col="land_cover",
     drop_nodata=True,
-    max_samples_per_geometry=50,
+    erode_pixels=1,
+    keep_small=True,
+    sampling="equal",
+    max_per_class=200,
     random_state=42,
 )
 print(samples.n_samples, samples.n_features, samples.feature_names)
@@ -81,9 +84,9 @@ print(model.cv_summary)
 
 When passed a raster file path, `predict_to_raster` streams the input window-by-window (`block_size × block_size`) via `rasterio.open` without loading the entire scene into RAM, skips all-NoData windows, and optionally writes:
 
-- **`proba_path`** (classification only): multi-band `float32` class probabilities with band descriptions set to class names.
-- **`uncertainty_path`**: single-band `float32` uncertainty raster:
-  - **Classification:** `1.0 - max(proba)` in `[0.0, 1.0]`.
+- **`proba_path`** (classification only): multi-band class probabilities (`proba_dtype="float32"` or compact `"uint8"` integer percent `0–100` with default `nodata=255`).
+- **`uncertainty_path`**: single-band `float32` uncertainty raster (**higher = more uncertain**):
+  - **Classification:** computed from unquantized `float32` probabilities via `uncertainty_method="margin"` (`1 - (p1 - p2)`, default), `"least_confidence"` (`1 - max(p)`), or `"entropy"` (normalized Shannon entropy).
   - **Regression:** standard deviation across base estimators for ensembles exposing `estimators_` (such as `RandomForestRegressor`, `ExtraTreesRegressor`, or `BaggingRegressor`, including when wrapped in a `sklearn.pipeline.Pipeline`).
 - **`cog=True`**: converts all written outputs on disk to Cloud-Optimized GeoTIFFs via GDAL's `COG` driver.
 

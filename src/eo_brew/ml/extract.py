@@ -3,23 +3,27 @@
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypeAlias
+from typing import Literal, TypeAlias
 
 import geopandas as gpd
 import numpy as np
 import rasterio.features
 import rasterio.transform
 from rasterio.crs import CRS
+from scipy.ndimage import binary_erosion
 
 from eo_brew.io import RasterData, read_raster
 
 RasterInput: TypeAlias = str | Path | RasterData
 VectorInput: TypeAlias = str | Path | gpd.GeoDataFrame
+SamplingStrategy: TypeAlias = Literal["all", "equal", "proportional"]
 
 _POINT_TYPES = frozenset({"Point", "MultiPoint"})
 _POLYGON_TYPES = frozenset({"Polygon", "MultiPolygon"})
+_VALID_SAMPLING = frozenset({"all", "equal", "proportional"})
 
 
 @dataclass
@@ -121,6 +125,139 @@ def _resolve_feature_names(raster: RasterData) -> tuple[str, ...]:
     return tuple(f"band_{idx}" for idx in range(1, raster.count + 1))
 
 
+def _allocate_proportional_quotas(
+    counts: np.ndarray,
+    target_total: int,
+) -> np.ndarray:
+    """Allocate proportional per-class sample quotas using largest remainder."""
+    total = int(counts.sum())
+    if target_total >= total:
+        return counts.copy()
+    exact = counts * (float(target_total) / float(total))
+    quotas = np.minimum(np.floor(exact).astype(np.int64), counts)
+    remainder = int(target_total - int(quotas.sum()))
+    if remainder > 0:
+        frac = exact - quotas
+        eligible = np.flatnonzero(quotas < counts)
+        order = eligible[np.argsort(-frac[eligible], kind="mergesort")]
+        quotas[order[:remainder]] += 1
+    return quotas
+
+
+def _apply_stratified_sampling(
+    y_all: np.ndarray,
+    *,
+    sampling: SamplingStrategy,
+    n_samples: int | None,
+    max_per_class: int | None,
+    random_state: int | None,
+) -> np.ndarray:
+    """Return sorted sample indices selected according to stratified strategy."""
+    rng = np.random.default_rng(random_state)
+    classes = np.unique(y_all)
+    class_indices = [np.flatnonzero(y_all == cls) for cls in classes]
+    avail_counts = np.array([idxs.size for idxs in class_indices], dtype=np.int64)
+    n_classes = len(classes)
+
+    if sampling == "equal":
+        if n_samples is not None:
+            per_class = max(1, n_samples // n_classes)
+        elif max_per_class is not None:
+            per_class = max_per_class
+        else:
+            per_class = int(np.min(avail_counts))
+        if max_per_class is not None:
+            per_class = min(per_class, max_per_class)
+        quotas = np.full(n_classes, per_class, dtype=np.int64)
+        warn_shortage = True
+    elif sampling == "proportional":
+        if n_samples is not None:
+            target = min(n_samples, int(avail_counts.sum()))
+            quotas = _allocate_proportional_quotas(avail_counts, target)
+            if max_per_class is not None:
+                quotas = np.minimum(quotas, max_per_class)
+        elif max_per_class is not None:
+            quotas = np.minimum(avail_counts, max_per_class)
+        else:
+            msg = (
+                "n_samples or max_per_class must be provided when "
+                "sampling='proportional'."
+            )
+            raise ValueError(msg)
+        warn_shortage = True
+    else:
+        assert max_per_class is not None
+        quotas = np.minimum(avail_counts, max_per_class)
+        warn_shortage = False
+
+    selected: list[np.ndarray] = []
+    for cls, idxs, quota in zip(classes, class_indices, quotas, strict=True):
+        q = int(quota)
+        if q < 0:
+            continue
+        if idxs.size < q:
+            if warn_shortage:
+                warnings.warn(
+                    f"Class {cls!r} has only {idxs.size} available sample(s), "
+                    f"fewer than requested {q}; taking all available pixels.",
+                    UserWarning,
+                    stacklevel=3,
+                )
+            selected.append(idxs)
+        elif idxs.size > q:
+            chosen = np.sort(rng.choice(idxs, size=q, replace=False))
+            selected.append(chosen)
+        else:
+            selected.append(idxs)
+
+    if not selected:
+        msg = "Stratified sampling produced zero samples."
+        raise ValueError(msg)
+    return np.sort(np.concatenate(selected))
+
+
+def _rasterize_eroded_polygon(
+    geom: object,
+    *,
+    height: int,
+    width: int,
+    transform: rasterio.Affine,
+    all_touched: bool,
+    erode_pixels: int,
+    keep_small: bool,
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Rasterize a single polygon and erode it in raster pixel space.
+
+    Returns ``(rows, cols, dropped_due_to_erosion)``.
+    """
+    mask = rasterio.features.rasterize(
+        [(geom, 1)],
+        out_shape=(height, width),
+        transform=transform,
+        fill=0,
+        all_touched=all_touched,
+        dtype="uint8",
+    ).astype(bool)
+
+    if not np.any(mask):
+        return (
+            np.empty(0, dtype=np.int64),
+            np.empty(0, dtype=np.int64),
+            False,
+        )
+
+    eroded = binary_erosion(mask, iterations=erode_pixels, border_value=0)
+    if np.any(eroded):
+        r, c = np.nonzero(eroded)
+        return r.astype(np.int64), c.astype(np.int64), False
+
+    if keep_small:
+        r, c = np.nonzero(mask)
+        return r.astype(np.int64), c.astype(np.int64), False
+
+    return np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64), True
+
+
 def extract_samples(
     raster: RasterInput,
     vector: VectorInput,
@@ -129,6 +266,11 @@ def extract_samples(
     drop_nodata: bool = True,
     all_touched: bool = False,
     max_samples_per_geometry: int | None = None,
+    erode_pixels: int = 0,
+    keep_small: bool = True,
+    sampling: SamplingStrategy = "all",
+    n_samples: int | None = None,
+    max_per_class: int | None = None,
     random_state: int | None = None,
 ) -> SampleData:
     """Extract raster band features and spatial coordinates at vector geometries.
@@ -154,9 +296,28 @@ def extract_samples(
     max_samples_per_geometry : int | None, optional
         Optional cap on valid samples retained per vector feature geometry using
         deterministic random subsampling, by default ``None``.
+    erode_pixels : int, optional
+        Non-negative number of binary erosion iterations applied to each
+        ``Polygon``/``MultiPolygon`` **individually in raster pixel space** to
+        remove mixed edge pixels (works for non-square pixels, rotated
+        transforms, geographic CRS, and shared borders). Ignored (with warning)
+        for ``Point``/``MultiPoint`` geometries. Default ``0``.
+    keep_small : bool, optional
+        When ``erode_pixels > 0`` removes all pixels of a polygon, ``True``
+        falls back to the original uneroded mask; ``False`` drops the polygon
+        and emits a warning with the dropped count. Default ``True``.
+    sampling : {"all", "equal", "proportional"}, optional
+        Stratified per-class sampling strategy applied without replacement
+        after NoData filtering and ``max_samples_per_geometry``. Default
+        ``"all"``.
+    n_samples : int | None, optional
+        Optional total target sample count used with ``sampling="equal"`` or
+        ``sampling="proportional"``.
+    max_per_class : int | None, optional
+        Optional maximum samples retained per class.
     random_state : int | None, optional
-        Random seed used when ``max_samples_per_geometry`` is set, by default
-        ``None``.
+        Random seed used for reproducible subsampling and stratified sampling,
+        by default ``None``.
 
     Returns
     -------
@@ -164,10 +325,41 @@ def extract_samples(
         Extracted features ``X``, target values ``y``, pixel-center ``coords``,
         ``feature_names``, ``crs``, and ``geometry_ids``.
     """
-    if max_samples_per_geometry is not None and max_samples_per_geometry <= 0:
+    if max_samples_per_geometry is not None and (
+        isinstance(max_samples_per_geometry, bool) or max_samples_per_geometry <= 0
+    ):
         msg = (
             "max_samples_per_geometry must be a positive integer, "
             f"got {max_samples_per_geometry!r}."
+        )
+        raise ValueError(msg)
+
+    if (
+        isinstance(erode_pixels, bool)
+        or not isinstance(erode_pixels, int)
+        or erode_pixels < 0
+    ):
+        msg = f"erode_pixels must be a non-negative integer, got {erode_pixels!r}."
+        raise ValueError(msg)
+
+    if sampling not in _VALID_SAMPLING:
+        valid_s = ", ".join(sorted(_VALID_SAMPLING))
+        msg = f"Unknown sampling strategy {sampling!r}. Valid options: {valid_s}."
+        raise ValueError(msg)
+
+    if n_samples is not None and (
+        isinstance(n_samples, bool) or not isinstance(n_samples, int) or n_samples <= 0
+    ):
+        msg = f"n_samples must be a positive integer or None, got {n_samples!r}."
+        raise ValueError(msg)
+
+    if max_per_class is not None and (
+        isinstance(max_per_class, bool)
+        or not isinstance(max_per_class, int)
+        or max_per_class <= 0
+    ):
+        msg = (
+            f"max_per_class must be a positive integer or None, got {max_per_class!r}."
         )
         raise ValueError(msg)
 
@@ -233,6 +425,14 @@ def extract_samples(
             )
             raise ValueError(msg)
 
+    if erode_pixels > 0 and point_xs:
+        warnings.warn(
+            "erode_pixels > 0 applies only to Polygon/MultiPolygon geometries "
+            "and is ignored for Point/MultiPoint geometries.",
+            UserWarning,
+            stacklevel=2,
+        )
+
     row_parts: list[np.ndarray] = []
     col_parts: list[np.ndarray] = []
     gid_parts: list[np.ndarray] = []
@@ -260,23 +460,55 @@ def extract_samples(
             )
 
     if poly_shapes:
-        burned = rasterio.features.rasterize(
-            poly_shapes,
-            out_shape=(height, width),
-            transform=src_raster.transform,
-            fill=0,
-            all_touched=all_touched,
-            dtype="int32",
-        )
-        p_rows, p_cols = np.nonzero(burned > 0)
-        if p_rows.size > 0:
-            slots = burned[p_rows, p_cols] - 1
-            row_parts.append(p_rows.astype(np.int64))
-            col_parts.append(p_cols.astype(np.int64))
-            gid_parts.append(np.asarray(poly_geom_ids, dtype=np.int64)[slots])
-            target_parts.append(
-                np.asarray(poly_targets, dtype=targets_raw.dtype)[slots]
+        if erode_pixels == 0:
+            burned = rasterio.features.rasterize(
+                poly_shapes,
+                out_shape=(height, width),
+                transform=src_raster.transform,
+                fill=0,
+                all_touched=all_touched,
+                dtype="int32",
             )
+            p_rows, p_cols = np.nonzero(burned > 0)
+            if p_rows.size > 0:
+                slots = burned[p_rows, p_cols] - 1
+                row_parts.append(p_rows.astype(np.int64))
+                col_parts.append(p_cols.astype(np.int64))
+                gid_parts.append(np.asarray(poly_geom_ids, dtype=np.int64)[slots])
+                target_parts.append(
+                    np.asarray(poly_targets, dtype=targets_raw.dtype)[slots]
+                )
+        else:
+            dropped_small = 0
+            for (geom, _), gid_val, t_val in zip(
+                poly_shapes, poly_geom_ids, poly_targets, strict=True
+            ):
+                p_rows, p_cols, was_dropped = _rasterize_eroded_polygon(
+                    geom,
+                    height=height,
+                    width=width,
+                    transform=src_raster.transform,
+                    all_touched=all_touched,
+                    erode_pixels=erode_pixels,
+                    keep_small=keep_small,
+                )
+                if was_dropped:
+                    dropped_small += 1
+                    continue
+                if p_rows.size > 0:
+                    row_parts.append(p_rows)
+                    col_parts.append(p_cols)
+                    gid_parts.append(np.full(p_rows.size, gid_val, dtype=np.int64))
+                    target_parts.append(
+                        np.full(p_rows.size, t_val, dtype=targets_raw.dtype)
+                    )
+            if dropped_small > 0:
+                warnings.warn(
+                    f"Dropped {dropped_small} polygon(s) whose area vanished "
+                    f"after erode_pixels={erode_pixels} (keep_small=False).",
+                    UserWarning,
+                    stacklevel=2,
+                )
 
     if not row_parts:
         msg = "No raster pixels intersected the provided vector geometries."
@@ -332,6 +564,20 @@ def extract_samples(
             else:
                 selected_indices.append(idxs)
         keep_idx = np.concatenate(selected_indices)
+        rows = rows[keep_idx]
+        cols = cols[keep_idx]
+        geom_ids = geom_ids[keep_idx]
+        y_all = y_all[keep_idx]
+        x_all = x_all[keep_idx]
+
+    if sampling != "all" or max_per_class is not None:
+        keep_idx = _apply_stratified_sampling(
+            y_all,
+            sampling=sampling,
+            n_samples=n_samples,
+            max_per_class=max_per_class,
+            random_state=random_state,
+        )
         rows = rows[keep_idx]
         cols = cols[keep_idx]
         geom_ids = geom_ids[keep_idx]
