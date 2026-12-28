@@ -13,6 +13,10 @@ Vector sample extraction, Spatial Block Cross-Validation, model training, memory
         - RasterModel
         - fit_from_vector
         - predict_to_raster
+        - ConfusionMatrix
+        - confusion_matrix
+        - plot_confusion_matrix
+        - OlofssonResult
         - ValidationResult
         - validate_map
         - ClusterResult
