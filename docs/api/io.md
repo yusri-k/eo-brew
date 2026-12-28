@@ -17,3 +17,4 @@ GeoTIFF and Cloud-Optimized GeoTIFF (COG) I/O, multi-raster alignment, AOI clipp
         - clip_raster
         - mosaic_rasters
         - stack_rasters
+        - apply_windowed

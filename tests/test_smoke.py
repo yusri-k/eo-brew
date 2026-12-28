@@ -24,6 +24,7 @@ EXPECTED_EXPORTS: dict[str, set[str]] = {
         "clip_raster",
         "mosaic_rasters",
         "stack_rasters",
+        "apply_windowed",
     },
     "preprocess": {
         "apply_mask",
@@ -91,7 +92,7 @@ def test_submodules_accessible_and_export_parity() -> None:
         assert seen.isdisjoint(exported)
         seen |= exported
 
-    assert len(seen) == 46
+    assert len(seen) == 47
 
 
 def test_unknown_root_attribute_raises() -> None:

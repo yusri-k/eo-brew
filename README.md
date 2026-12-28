@@ -17,11 +17,11 @@ An ergonomic, lightweight Python toolkit for remote sensing preprocessing and sp
 - **Spatial-aware ML & memory-safe inference** — Built-in Spatial Block Cross-Validation prevents spatial data leakage, while windowed inference, PCA, and clustering handle large scenes without exhausting RAM.
 - **Cloud-native COG ready** — Consistent `cog=True` Cloud-Optimized GeoTIFF export across raster I/O, preprocessing utilities, and windowed ML outputs, with built-in `is_cog` verification.
 
-## Key Features (6 Modules, 46 Public Exports)
+## Key Features (6 Modules, 47 Public Exports)
 
 | Module | Purpose | Public API |
 | :--- | :--- | :--- |
-| **`eo_brew.io`** | GeoTIFF/COG I/O, alignment, clipping, mosaicking, stacking & lazy `xarray` bridge | `RasterData`, `read_raster`, `write_raster`, `write_cog`, `is_cog`, `to_xarray`, `from_xarray`, `align_to_reference`, `align_rasters`, `clip_raster`, `mosaic_rasters`, `stack_rasters` |
+| **`eo_brew.io`** | GeoTIFF/COG I/O, alignment, clipping, mosaicking, stacking, windowed apply & lazy `xarray` bridge | `RasterData`, `read_raster`, `write_raster`, `write_cog`, `is_cog`, `to_xarray`, `from_xarray`, `align_to_reference`, `align_rasters`, `clip_raster`, `mosaic_rasters`, `stack_rasters`, `apply_windowed` |
 | **`eo_brew.preprocess`** | Cloud/QA masking, reflectance scaling, terrain illumination correction, normalization & histogram matching | `apply_mask`, `mask_sentinel2_scl`, `mask_landsat_qa`, `scale_reflectance`, `compute_illumination`, `topo_correct`, `normalize_raster`, `hist_match` |
 | **`eo_brew.spectral`** | Safe AST band math, normalized differences & windowed PCA | `band_math`, `normalized_difference`, `PCAResult`, `raster_pca` |
 | **`eo_brew.temporal`** | Cloud-free multi-date compositing, CVA & thematic change matrices | `temporal_composite`, `change_vector_analysis`, `ThematicChangeResult`, `thematic_change` |

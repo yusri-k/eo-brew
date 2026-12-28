@@ -116,6 +116,34 @@ feature_stack = eb.io.stack_rasters(
 
 ---
 
+## Windowed Processing (`apply_windowed`)
+
+Run any custom NumPy function window-by-window over single or multiple large rasters with optional halo padding (`overlap`), NoData-aware window skipping, lazy `WarpedVRT` alignment (`align=True`), and atomic Cloud-Optimized GeoTIFF export:
+
+```python
+import numpy as np
+import eo_brew as eb
+
+
+def ndvi(arr: np.ndarray) -> np.ndarray:
+    red, nir = arr[0], arr[1]
+    return (nir - red) / (nir + red + 1e-8)
+
+
+eb.io.apply_windowed(
+    "s2_scene.tif",
+    "outputs/ndvi_cog.tif",
+    ndvi,
+    window_size=512,
+    nodata_to_nan=True,
+    nodata=-9999.0,
+    band_descriptions=["NDVI"],
+    cog=True,
+)
+```
+
+---
+
 ## Optional `xarray` Interoperability
 
 When `eo-brew[xarray]` is installed (`pip install "eo-brew[xarray] @ git+https://github.com/yusri-k/eo-brew.git"`), convert seamlessly between `RasterData` and georeferenced `xarray.DataArray` objects with pixel-center `x`/`y` coordinates and `.rio` CRS/transform/NoData metadata:
