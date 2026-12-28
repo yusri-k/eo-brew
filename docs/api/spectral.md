@@ -9,3 +9,4 @@ Band-level algebra, spectral indices, and memory-safe windowed Principal Compone
         - normalized_difference
         - PCAResult
         - raster_pca
+        - raster_similarity

@@ -41,6 +41,7 @@ EXPECTED_EXPORTS: dict[str, set[str]] = {
         "normalized_difference",
         "PCAResult",
         "raster_pca",
+        "raster_similarity",
     },
     "temporal": {
         "temporal_composite",
@@ -96,7 +97,7 @@ def test_submodules_accessible_and_export_parity() -> None:
         assert seen.isdisjoint(exported)
         seen |= exported
 
-    assert len(seen) == 51
+    assert len(seen) == 52
 
 
 def test_unknown_root_attribute_raises() -> None:

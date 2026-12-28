@@ -46,6 +46,10 @@ class PCAResult:
         In-memory ``float32`` PC raster when ``out_path is None``.
     out_path : Path | None, optional
         Output file path when ``out_path`` is provided.
+    explained_variance : np.ndarray | None, optional
+        1D ``float64`` eigenvalues (variance explained by each component).
+        Used to compute :attr:`loadings`. Populated automatically by
+        :func:`raster_pca`.
     """
 
     estimator: Any
@@ -57,6 +61,52 @@ class PCAResult:
     n_samples_fit: int
     raster: RasterData | None = None
     out_path: Path | None = None
+    explained_variance: np.ndarray | None = None
+
+    @property
+    def band_names(self) -> tuple[str, ...]:
+        """Input raster band names (alias for :attr:`feature_names`)."""
+        return self.feature_names
+
+    @property
+    def explained_variance_percent(self) -> np.ndarray:
+        """Percentage of total variance explained by each component (0–100)."""
+        return np.asarray(self.explained_variance_ratio, dtype=np.float64) * 100.0
+
+    @property
+    def cumulative_variance_percent(self) -> np.ndarray:
+        """Cumulative percentage of variance explained (0–100)."""
+        return np.asarray(self.cumulative_variance_ratio, dtype=np.float64) * 100.0
+
+    def _get_explained_variance(self) -> np.ndarray:
+        """Return 1D ``float64`` explained variance array or raise ``ValueError``."""
+        if self.explained_variance is not None:
+            return np.asarray(self.explained_variance, dtype=np.float64)
+        fitted = (
+            self.estimator.named_steps.get("pca")
+            if isinstance(self.estimator, Pipeline)
+            else self.estimator
+        )
+        ev = getattr(fitted, "explained_variance_", None)
+        if ev is not None:
+            return np.asarray(ev, dtype=np.float64)
+        msg = (
+            "explained_variance is not available on this PCAResult; "
+            "cannot compute loadings."
+        )
+        raise ValueError(msg)
+
+    @property
+    def loadings(self) -> np.ndarray:
+        """Component loadings of shape ``(n_components, n_bands)``.
+
+        Computed as ``components * sqrt(explained_variance)[:, None]``.
+        Represents band–component **correlation loadings** when fitted with
+        ``standardize=True`` and **covariance loadings** when
+        ``standardize=False``.
+        """
+        ev = np.maximum(self._get_explained_variance(), 0.0)
+        return np.asarray(self.components, dtype=np.float64) * np.sqrt(ev)[:, None]
 
     def summary(self) -> str:
         """Return a formatted multi-line variance summary for all components."""
@@ -75,6 +125,72 @@ class PCAResult:
             else 0.0
         )
         lines.append(f"Total variance explained: {total_pct:.2f}%")
+        return "\n".join(lines)
+
+    def loadings_to_dict(self) -> dict[str, dict[str, float]]:
+        """Return component loadings as nested ``{pc_name: {band: loading}}``."""
+        load_mat = self.loadings
+        return {
+            f"PC{i + 1}": {
+                name: float(load_mat[i, j]) for j, name in enumerate(self.feature_names)
+            }
+            for i in range(self.n_components)
+        }
+
+    def loadings_dataframe(self) -> Any:
+        """Return component loadings as a ``pandas.DataFrame``.
+
+        Rows correspond to :attr:`band_names` and columns to ``PC1..PCk``.
+        Requires optional ``pandas`` to be installed.
+        """
+        try:
+            import pandas as pd
+        except ImportError as exc:
+            msg = (
+                "pandas is required for loadings_dataframe(). "
+                "Install it with: pip install pandas"
+            )
+            raise ImportError(msg) from exc
+        columns = [f"PC{i + 1}" for i in range(self.n_components)]
+        return pd.DataFrame(
+            self.loadings.T,
+            index=list(self.feature_names),
+            columns=columns,
+        )
+
+    def to_markdown(self, *, top_n: int = 5) -> str:
+        """Return a Markdown table of variance explained and top band loadings.
+
+        Parameters
+        ----------
+        top_n : int, optional
+            Maximum number of bands (sorted by absolute loading) shown per
+            component, by default ``5``.
+
+        Returns
+        -------
+        str
+            Formatted Markdown table.
+        """
+        if isinstance(top_n, bool) or top_n < 1:
+            msg = f"top_n must be an integer >= 1, got {top_n!r}."
+            raise ValueError(msg)
+        load_mat = self.loadings
+        var_pct = self.explained_variance_percent
+        cum_pct = self.cumulative_variance_percent
+        lines = [
+            "| Component | Variance (%) | Cumulative (%) | Top Loadings |",
+            "| --- | ---: | ---: | --- |",
+        ]
+        limit = min(int(top_n), len(self.feature_names))
+        for i in range(self.n_components):
+            order = np.argsort(-np.abs(load_mat[i]))[:limit]
+            top_items = ", ".join(
+                f"{self.feature_names[j]} ({load_mat[i, j]:+.3f})" for j in order
+            )
+            lines.append(
+                f"| PC{i + 1} | {var_pct[i]:.2f} | {cum_pct[i]:.2f} | {top_items} |"
+            )
         return "\n".join(lines)
 
 
@@ -349,6 +465,7 @@ def raster_pca(
 
         fitted_pca = model.named_steps["pca"] if isinstance(model, Pipeline) else model
         n_out = int(fitted_pca.n_components_)
+        ev = np.asarray(fitted_pca.explained_variance_, dtype=np.float64)
         evr = np.asarray(fitted_pca.explained_variance_ratio_, dtype=np.float64)
         cum_evr = np.cumsum(evr, dtype=np.float64)
         components = np.asarray(fitted_pca.components_, dtype=np.float64)
@@ -418,6 +535,7 @@ def raster_pca(
                 n_samples_fit=int(x_fit.shape[0]),
                 raster=None,
                 out_path=out_target,
+                explained_variance=ev,
             )
 
         assert out_array is not None
@@ -449,4 +567,5 @@ def raster_pca(
             n_samples_fit=int(x_fit.shape[0]),
             raster=out_raster,
             out_path=None,
+            explained_variance=ev,
         )

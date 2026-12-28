@@ -44,7 +44,7 @@ nd = eb.spectral.normalized_difference(
 
 ## Windowed Principal Component Analysis (`raster_pca`)
 
-`raster_pca` performs two-pass proportional windowed sampling (`n_samples`, `block_size`), optional `StandardScaler` standardization (`standardize=True`), and block-wise transformation to `float32` bands (`PC1`, `PC2`, ...)—supporting fixed component counts, variance-ratio thresholds (e.g., `n_components=0.95`), and direct GeoTIFF / COG export (`cog=True`). Returns a [`PCAResult`](../api/spectral.md) with `summary()`, loadings (`components`), and variance ratios.
+`raster_pca` performs two-pass proportional windowed sampling (`n_samples`, `block_size`), optional `StandardScaler` standardization (`standardize=True`), and block-wise transformation to `float32` bands (`PC1`, `PC2`, ...)—supporting fixed component counts, variance-ratio thresholds (e.g., `n_components=0.95`), and direct GeoTIFF / COG export (`cog=True`). Returns a [`PCAResult`](../api/spectral.md) with `summary()`, `to_markdown()`, `loadings`, `loadings_to_dict()`, `loadings_dataframe()`, `explained_variance_percent`, `cumulative_variance_percent`, and `band_names`.
 
 ```python
 import eo_brew as eb
@@ -59,4 +59,31 @@ pca_res = eb.spectral.raster_pca(
     cog=True,
 )
 print(pca_res.summary())
+print(pca_res.to_markdown(top_n=3))
+```
+
+---
+
+## Embedding & Spectral Similarity (`raster_similarity`)
+
+`raster_similarity` streams a multi-band raster window-by-window via `eo_brew.io.apply_windowed` and computes per-pixel similarity or distance against one or more finite reference vectors—ideal for high-band GeoFM embeddings (64–128 bands) or hyperspectral signatures.
+
+- **`"cosine"`** (`[-1, 1]`, **higher = more similar**)
+- **`"cosine_distance"`** (`1 - cosine`, `[0, 2]`, **lower = more similar**)
+- **`"euclidean"`** (`[0, +inf)`, **lower = more similar**)
+
+```python
+import numpy as np
+import eo_brew as eb
+
+# Single 64-band reference embedding -> 1-band similarity COG
+target_vec = np.ones(64, dtype=np.float32)
+eb.spectral.raster_similarity(
+    "geofm_embeddings.tif",
+    target_vec,
+    "outputs/similarity_cog.tif",
+    metric="cosine",
+    cog=True,
+    overwrite=True,
+)
 ```
