@@ -1,5 +1,6 @@
 """Scene cleaning, masking, reflectance scaling, terrain, and radiometric tools."""
 
+from eo_brew.preprocess.dos import dos_correct
 from eo_brew.preprocess.mask import (
     apply_mask,
     mask_landsat_qa,
@@ -21,4 +22,5 @@ __all__ = [
     "normalize_raster",
     "hist_match",
     "speckle_filter",
+    "dos_correct",
 ]
