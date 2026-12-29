@@ -8,6 +8,7 @@ from eo_brew.preprocess.mask import (
 )
 from eo_brew.preprocess.normalize import normalize_raster
 from eo_brew.preprocess.radiometric import hist_match
+from eo_brew.preprocess.speckle import speckle_filter
 from eo_brew.preprocess.topo import compute_illumination, topo_correct
 
 __all__ = [
@@ -19,4 +20,5 @@ __all__ = [
     "topo_correct",
     "normalize_raster",
     "hist_match",
+    "speckle_filter",
 ]
