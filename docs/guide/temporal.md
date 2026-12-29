@@ -60,3 +60,25 @@ change = eb.temporal.thematic_change(
 print(change.summary())
 print(change.code_to_transition)  # e.g. {103: (1, 3), ...}
 ```
+
+---
+
+## Temporal Gap-Filling Interpolation (`interpolate_time_series`)
+
+Gap-fill cloudy observations across a multi-date stack using `"linear"`, `"nearest"`, or lazy-imported `"pchip"`, writing a stacked `T * B` COG (`nodata_mode="ignore"` so clouds on one date never mask other dates):
+
+```python
+import eo_brew as eb
+
+eb.temporal.interpolate_time_series(
+    ["s2_jan.tif", "s2_feb.tif", "s2_mar.tif"],
+    ["2024-01-10", "2024-02-05", "2024-03-01"],
+    "outputs/s2_interp_cog.tif",
+    method="linear",
+    max_gap=45.0,
+    extrapolate=False,
+    align=True,
+    cog=True,
+    overwrite=True,
+)
+```

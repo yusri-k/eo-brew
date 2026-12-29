@@ -87,3 +87,33 @@ eb.spectral.raster_similarity(
     overwrite=True,
 )
 ```
+
+---
+
+## Linear Spectral Unmixing (`spectral_unmix`)
+
+Estimate per-pixel endmember abundances via non-negative least squares (`scipy.optimize.nnls`, lazy-imported), with optional FCLS sum-to-one augmentation and unaugmented reconstruction RMSE band:
+
+```python
+import numpy as np
+import eo_brew as eb
+
+endmembers = np.array(
+    [
+        [0.05, 0.45, 0.25],  # vegetation
+        [0.25, 0.28, 0.35],  # bare soil
+        [0.02, 0.01, 0.00],  # water
+    ],
+    dtype=np.float32,
+)
+eb.spectral.spectral_unmix(
+    "s2_sr.tif",
+    endmembers,
+    "outputs/unmix_cog.tif",
+    endmember_names=("veg", "soil", "water"),
+    sum_to_one=True,
+    include_rmse=True,
+    cog=True,
+    overwrite=True,
+)
+```
