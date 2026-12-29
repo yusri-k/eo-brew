@@ -13,3 +13,5 @@ Scene cleaning and radiometric/terrain calibration before feature engineering: c
         - topo_correct
         - normalize_raster
         - hist_match
+        - speckle_filter
+        - dos_correct

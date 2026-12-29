@@ -9,3 +9,4 @@ Cloud-free multi-date compositing, Change Vector Analysis (CVA), and categorical
         - change_vector_analysis
         - ThematicChangeResult
         - thematic_change
+        - interpolate_time_series

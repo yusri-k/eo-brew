@@ -10,3 +10,4 @@ Band-level algebra, spectral indices, and memory-safe windowed Principal Compone
         - PCAResult
         - raster_pca
         - raster_similarity
+        - spectral_unmix

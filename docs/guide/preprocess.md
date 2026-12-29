@@ -113,3 +113,43 @@ stretched = eb.preprocess.normalize_raster(
 # Radiometrically match t2 onto t1 before change detection
 t2_matched = eb.preprocess.hist_match("s2_2025.tif", "s2_2020.tif")
 ```
+
+---
+
+## SAR Speckle Filtering (`speckle_filter`)
+
+Apply NaN-safe Lee or Frost speckle filtering window-by-window strictly in linear power space (with automatic `scale="db"` conversion):
+
+```python
+import eo_brew as eb
+
+eb.preprocess.speckle_filter(
+    "s1_vv_db.tif",
+    "outputs/s1_vv_lee_cog.tif",
+    method="lee",
+    size=5,
+    scale="db",
+    enl=4.4,
+    cog=True,
+    overwrite=True,
+)
+```
+
+---
+
+## Dark Object Subtraction (`dos_correct`)
+
+Two-pass global DOS1 additive haze subtraction (apply `scale_reflectance` consistently before or after):
+
+```python
+import eo_brew as eb
+
+eb.preprocess.dos_correct(
+    "optical_toa.tif",
+    "outputs/optical_dos_cog.tif",
+    percentile=1.0,
+    clip_min=0.0,
+    cog=True,
+    overwrite=True,
+)
+```

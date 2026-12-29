@@ -35,6 +35,8 @@ EXPECTED_EXPORTS: dict[str, set[str]] = {
         "topo_correct",
         "normalize_raster",
         "hist_match",
+        "speckle_filter",
+        "dos_correct",
     },
     "spectral": {
         "band_math",
@@ -42,12 +44,14 @@ EXPECTED_EXPORTS: dict[str, set[str]] = {
         "PCAResult",
         "raster_pca",
         "raster_similarity",
+        "spectral_unmix",
     },
     "temporal": {
         "temporal_composite",
         "change_vector_analysis",
         "ThematicChangeResult",
         "thematic_change",
+        "interpolate_time_series",
     },
     "spatial": {
         "compute_slope_aspect",
@@ -97,7 +101,7 @@ def test_submodules_accessible_and_export_parity() -> None:
         assert seen.isdisjoint(exported)
         seen |= exported
 
-    assert len(seen) == 52
+    assert len(seen) == 56
 
 
 def test_unknown_root_attribute_raises() -> None:
