@@ -65,7 +65,10 @@ print(change.code_to_transition)  # e.g. {103: (1, 3), ...}
 
 ## Temporal Gap-Filling Interpolation (`interpolate_time_series`)
 
-Gap-fill cloudy observations across a multi-date stack using `"linear"`, `"nearest"`, or lazy-imported `"pchip"`, writing a stacked `T * B` COG (`nodata_mode="ignore"` so clouds on one date never mask other dates):
+Gap-fill cloudy observations across a multi-date stack using `"linear"`, `"nearest"` (pure NumPy), or `"pchip"` (lazy-imported `scipy.interpolate.PchipInterpolator`; falls back to linear for 2 valid points), writing a stacked `T * B` COG (`nodata_mode="ignore"` so clouds on one date never mask other dates):
+
+- **`max_gap`:** For interior gaps, fills only when `t_next - t_prev <= max_gap`. When `extrapolate=True`, edge dates are filled only when nearest valid distance `<= max_gap`.
+- Originally valid finite observations are left untouched; 0- and 1-point series are never extrapolated.
 
 ```python
 import eo_brew as eb

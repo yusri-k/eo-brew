@@ -120,6 +120,10 @@ feature_stack = eb.io.stack_rasters(
 
 Run any custom NumPy function window-by-window over single or multiple large rasters with optional halo padding (`overlap`), NoData-aware window skipping, lazy `WarpedVRT` alignment (`align=True`), and atomic Cloud-Optimized GeoTIFF export:
 
+- **Clamped halo padding:** Uses clamped `src.read` + explicit `np.pad` (`pad_mode="reflect" | "edge" | "symmetric" | "constant"`) rather than `boundless=True`, stripping the halo cleanly before writing.
+- **NoData handling:** Supports `nodata_mode="any" | "all" | "ignore"`, optional `nodata_to_nan=True`, and `skip_nodata_windows=True` (evaluated on the **core** window only).
+- **Atomic COG output:** Writes to a temporary GeoTIFF inside `output_path.parent`, converts via GDAL's `COG` driver when `cog=True`, and cleans up handles/temp files on error.
+
 ```python
 import numpy as np
 import eo_brew as eb

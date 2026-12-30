@@ -118,7 +118,10 @@ t2_matched = eb.preprocess.hist_match("s2_2025.tif", "s2_2020.tif")
 
 ## SAR Speckle Filtering (`speckle_filter`)
 
-Apply NaN-safe Lee or Frost speckle filtering window-by-window strictly in linear power space (with automatic `scale="db"` conversion):
+Apply NaN-safe Lee or Frost speckle filtering window-by-window strictly in **linear power space** (pure NumPy, delegated to `eb.io.apply_windowed`):
+
+- When `scale="db"`, values are converted via `10 ** (x / 10)` before filtering and back via `10 * log10(max(out, eps))` afterward, preserving `NaN` positions.
+- Window statistics ignore `NaN` neighbors so nodata borders and coastlines do not bleed into valid pixels, with zero seams across multi-tile windows (`overlap = size // 2`).
 
 ```python
 import eo_brew as eb
@@ -139,7 +142,10 @@ eb.preprocess.speckle_filter(
 
 ## Dark Object Subtraction (`dos_correct`)
 
-Two-pass global DOS1 additive haze subtraction (apply `scale_reflectance` consistently before or after):
+Two-pass global DOS1 **additive haze subtraction only** (`out = x - (dark_value - path_radiance_offset)`):
+
+- **Pass 1** estimates one global dark value per band across the scene (exact when `height * width <= max_sample_pixels`, evenly strided decimated read otherwise) so multi-tile outputs never show per-tile seams.
+- Apply `scale_reflectance` consistently before or after `dos_correct`.
 
 ```python
 import eo_brew as eb

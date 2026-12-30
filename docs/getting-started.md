@@ -10,13 +10,19 @@
 pip install git+https://github.com/yusri-k/eo-brew.git
 ```
 
-### Optional `xarray` interoperability
+### Optional & lazy-imported dependencies
 
-`xarray` and `rioxarray` are lazy-imported optional extras:
+`eo-brew` keeps top-level `import eo_brew` fast by lazily loading all 6 submodules (PEP 562) and lazily importing heavier helpers only when called:
+
+- **`xarray` / `rioxarray`** (optional extra for `eb.io.to_xarray` / `eb.io.from_xarray`):
 
 ```bash
 pip install "eo-brew[xarray] @ git+https://github.com/yusri-k/eo-brew.git"
 ```
+
+- **`matplotlib`** (optional, lazy-imported inside `eb.ml.plot_confusion_matrix`).
+- **`pandas`** (optional, lazy-imported inside `ConfusionMatrix.to_dataframe()` and `PCAResult.loadings_dataframe()`; already installed transitively via `geopandas`).
+- **`scipy`** (core dep, lazy-imported inside `eb.spectral.spectral_unmix` and `eb.temporal.interpolate_time_series(method="pchip")` so `import eo_brew` never loads it).
 
 ### Development & documentation setup
 
