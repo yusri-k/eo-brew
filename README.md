@@ -119,6 +119,9 @@ assert eb.io.is_cog("agb_cog.tif")
 
 - **Google Colab Demo:** Run the self-contained end-to-end forestry workflow in your browser via [examples/quickstart_colab.ipynb](https://colab.research.google.com/github/yusri-k/eo-brew/blob/main/examples/quickstart_colab.ipynb) (no external downloads required).
 - **Full Documentation & API Reference:** [https://yusri-k.github.io/eo-brew/](https://yusri-k.github.io/eo-brew/)
+- **Roadmap & Interoperability Recipes:** See [ROADMAP.md](ROADMAP.md) for shipped capabilities, planned backlog items, and STAC/GeoFM/SAR/GBDT recipes.
+
+*(Optional/lazy dependencies: `xarray`/`rioxarray` via `eo-brew[xarray]`, `matplotlib` for `plot_confusion_matrix`, `pandas` for DataFrame exporters, and `scipy` lazy-imported inside `spectral_unmix` and `interpolate_time_series(method="pchip")`.)*
 
 ## License
 

@@ -108,7 +108,7 @@ assert eb.io.is_cog("outputs/agb_cog.tif")
 
 Validate any finished classification or continuous prediction raster against an independent reference point or polygon dataset (with automatic CRS reprojection and NoData filtering):
 
-- **Classification maps:** Returns a remote-sensing [`ConfusionMatrix`](../api/ml.md) (**rows = map / predicted**, **columns = reference / true**) with UA/PA/CE/OE/OA/Kappa/F1 plus optional Markdown, CSV, dict, DataFrame, and lazy `matplotlib` plotting (`plot_confusion_matrix`). When `area_adjusted=True` (default), also computes **Olofsson et al. (2014)** unbiased area-adjusted accuracies, reference area estimates (pixels & hectares), and 95% confidence intervals using full mapped raster pixel counts as stratum weights *(assumes a probability sample)*.
+- **Classification maps:** Returns a remote-sensing [`ConfusionMatrix`](../api/ml.md) (**rows = map / predicted**, **columns = reference / true**) with UA/PA/CE/OE/OA/Kappa/F1 plus optional Markdown, CSV, dict, DataFrame (lazy `pandas`), and plotting (`plot_confusion_matrix`, lazy `matplotlib`). When `area_adjusted=True` (default), also computes **Olofsson et al. (2014)** unbiased area-adjusted accuracies, reference area estimates (pixels & hectares), and 95% confidence intervals using full mapped raster pixel counts as stratum weights *(assumes a probability sample)*.
 - **Regression maps:** Computes `r2`, `rmse`, `mae`, `bias` (mean error), and `rrmse` (relative RMSE %).
 
 ```python
